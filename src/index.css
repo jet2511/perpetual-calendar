@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-paper: #faf6ef;
+    --bg-card: #fffdf9;
+    --bg-muted: #f2ebe0;
+    --text-primary: #261e1a;
+    --text-secondary: #6b5b52;
+    --border-subtle: #e5dacb;
+    --accent-vermilion: #9e2a2b;
+    --accent-bronze: #b68342;
+    --good-day: #2d6a4f;
+    --bad-day: #7f4f24;
+  }
+
+  .dark {
+    --bg-paper: #171311;
+    --bg-card: #211b18;
+    --bg-muted: #2c2420;
+    --text-primary: #f4ece1;
+    --text-secondary: #b5a699;
+    --border-subtle: #382e29;
+    --accent-vermilion: #d64545;
+    --accent-bronze: #d4a373;
+    --good-day: #52b788;
+    --bad-day: #c88a55;
+  }
+
+  body {
+    background-color: var(--bg-paper);
+    color: var(--text-primary);
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-serif-display {
+    font-family: 'Newsreader', Georgia, serif;
+  }
+}
