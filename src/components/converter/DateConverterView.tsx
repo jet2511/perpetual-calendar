@@ -93,7 +93,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                 max={31}
                 value={sDay}
                 onChange={(e) => setSDay(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                className="tabular-nums mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base text-[var(--text-primary)] sm:text-sm"
               />
             </label>
             <label className="text-xs font-medium text-[var(--text-secondary)]">
@@ -104,7 +104,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                 max={12}
                 value={sMonth}
                 onChange={(e) => setSMonth(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                className="tabular-nums mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base text-[var(--text-primary)] sm:text-sm"
               />
             </label>
             <label className="text-xs font-medium text-[var(--text-secondary)]">
@@ -115,7 +115,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                 max={2100}
                 value={sYear}
                 onChange={(e) => setSYear(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                className="tabular-nums mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base text-[var(--text-primary)] sm:text-sm"
               />
             </label>
           </div>
@@ -130,7 +130,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   max={30}
                   value={lDay}
                   onChange={(e) => setLDay(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="tabular-nums mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base text-[var(--text-primary)] sm:text-sm"
                 />
               </label>
               <label className="text-xs font-medium text-[var(--text-secondary)]">
@@ -141,7 +141,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   max={12}
                   value={lMonth}
                   onChange={(e) => setLMonth(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="tabular-nums mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base text-[var(--text-primary)] sm:text-sm"
                 />
               </label>
               <label className="text-xs font-medium text-[var(--text-secondary)]">
@@ -152,7 +152,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   max={2100}
                   value={lYear}
                   onChange={(e) => setLYear(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="tabular-nums mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base text-[var(--text-primary)] sm:text-sm"
                 />
               </label>
             </div>
@@ -189,7 +189,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
               </div>
               <button
                 onClick={() => onJumpToDate(resultDate)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <CalendarCheck className="h-4 w-4" />
                 Xem trên Lịch

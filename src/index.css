@@ -4,29 +4,29 @@
 
 @layer base {
   :root {
-    --bg-paper: #faf6ef;
-    --bg-card: #fffdf9;
-    --bg-muted: #f2ebe0;
-    --text-primary: #261e1a;
-    --text-secondary: #6b5b52;
-    --border-subtle: #e5dacb;
+    --bg-paper: #f8f3ea;
+    --bg-card: #fffdf8;
+    --bg-muted: #efe6d8;
+    --text-primary: #241b17;
+    --text-secondary: #68584e;
+    --border-subtle: #e3d5c3;
     --accent-vermilion: #9e2a2b;
-    --accent-bronze: #b68342;
-    --good-day: #2d6a4f;
-    --bad-day: #7f4f24;
+    --accent-bronze: #b07d3c;
+    --good-day: #266449;
+    --bad-day: #855226;
   }
 
   .dark {
-    --bg-paper: #171311;
-    --bg-card: #211b18;
-    --bg-muted: #2c2420;
-    --text-primary: #f4ece1;
-    --text-secondary: #b5a699;
-    --border-subtle: #382e29;
-    --accent-vermilion: #d64545;
-    --accent-bronze: #d4a373;
-    --good-day: #52b788;
-    --bad-day: #c88a55;
+    --bg-paper: #14100e;
+    --bg-card: #1e1815;
+    --bg-muted: #2a211d;
+    --text-primary: #f5ede2;
+    --text-secondary: #b8a89a;
+    --border-subtle: #3a2f29;
+    --accent-vermilion: #e05656;
+    --accent-bronze: #dba974;
+    --good-day: #58c090;
+    --bad-day: #d1915a;
   }
 
   body {
@@ -38,5 +38,23 @@
 
   .font-serif-display {
     font-family: 'Newsreader', Georgia, serif;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-vermilion);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

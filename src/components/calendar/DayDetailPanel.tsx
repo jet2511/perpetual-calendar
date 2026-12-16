@@ -1,4 +1,4 @@
-import { Clock, Compass, Plus, Sparkles, Users } from 'lucide-react';
+import { Clock, Compass, PartyPopper, Pin, Plus, Sparkles, Users } from 'lucide-react';
 import { DayDetails } from '../../lib/lunar';
 import { EventOccurrence } from '../../lib/events/types';
 
@@ -17,30 +17,32 @@ export function DayDetailPanel({
     details;
 
   return (
-    <aside className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm">
-      <div className="flex items-start justify-between border-b border-[var(--border-subtle)] pb-4">
+    <aside className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-bronze)]">
             {solar.weekday} · Tháng {solar.month}/{solar.year}
           </p>
-          <div className="mt-1 flex items-baseline gap-3">
-            <span className="font-serif-display text-5xl font-bold text-[var(--accent-vermilion)]">
+          <div className="mt-1 flex items-center gap-4">
+            <span className="tabular-nums font-serif-display text-6xl font-bold leading-none text-[var(--accent-vermilion)]">
               {solar.day}
             </span>
-            <div>
-              <p className="text-base font-semibold">
-                Âm lịch: {lunar.day}/{lunar.month}
-                {lunar.isLeap ? ' (Nhuận)' : ''}
-              </p>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Năm {canChi.year} · Tháng {canChi.month} · Ngày {canChi.day}
+            <div className="border-l border-[var(--border-subtle)] pl-4">
+              <p className="text-xs font-medium text-[var(--text-secondary)]">Âm lịch</p>
+              <p className="tabular-nums font-serif-display text-2xl font-bold text-[var(--text-primary)]">
+                {lunar.day}/{lunar.month}
+                {lunar.isLeap && (
+                  <span className="ml-1.5 rounded-md bg-[var(--accent-vermilion)]/12 px-1.5 py-0.5 font-sans text-xs font-semibold text-[var(--accent-vermilion)]">
+                    Nhuận
+                  </span>
+                )}
               </p>
             </div>
           </div>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${
             quality.isHoangDao
               ? 'bg-[var(--good-day)]/15 text-[var(--good-day)]'
               : 'bg-[var(--bad-day)]/15 text-[var(--bad-day)]'
@@ -51,24 +53,40 @@ export function DayDetailPanel({
         </span>
       </div>
 
+      <div className="flex flex-wrap gap-1.5 text-xs">
+        <span className="rounded-lg bg-[var(--bg-muted)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
+          Năm {canChi.year}
+        </span>
+        <span className="rounded-lg bg-[var(--bg-muted)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
+          Tháng {canChi.month}
+        </span>
+        <span className="rounded-lg bg-[var(--bg-muted)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
+          Ngày {canChi.day}
+        </span>
+      </div>
+
       {(holidays.length > 0 || events.length > 0) && (
         <div className="space-y-2">
           {holidays.map((h) => (
             <div
               key={h.name}
-              className="rounded-xl border border-[var(--accent-vermilion)]/30 bg-[var(--accent-vermilion)]/10 px-3 py-2 text-xs font-medium text-[var(--accent-vermilion)]"
+              className="flex items-center gap-2 rounded-xl border border-[var(--accent-vermilion)]/30 bg-[var(--accent-vermilion)]/10 px-3.5 py-2.5 text-sm font-medium text-[var(--accent-vermilion)]"
             >
-              🎉 {h.name}
+              <PartyPopper className="h-4 w-4 shrink-0" />
+              <span>{h.name}</span>
             </div>
           ))}
           {events.map((occ) => (
             <div
               key={occ.event.id}
-              className="rounded-xl border border-[var(--accent-bronze)]/40 bg-[var(--bg-muted)] px-3 py-2 text-xs"
+              className="rounded-xl border border-[var(--accent-bronze)]/40 bg-[var(--bg-muted)] px-3.5 py-2.5 text-sm"
             >
-              <p className="font-semibold text-[var(--text-primary)]">📌 {occ.event.title}</p>
+              <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
+                <Pin className="h-4 w-4 shrink-0 text-[var(--accent-vermilion)]" />
+                <span>{occ.event.title}</span>
+              </div>
               {occ.adjustedFromDay30 && (
-                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                <p className="mt-1 pl-6 text-xs text-[var(--text-secondary)]">
                   Tháng thiếu 29 ngày — tự động nhắc vào ngày 29 Âm lịch.
                 </p>
               )}
@@ -79,55 +97,59 @@ export function DayDetailPanel({
 
       <button
         onClick={onAddEventForDate}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--accent-bronze)] py-2 text-xs font-semibold text-[var(--accent-vermilion)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
+        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--accent-bronze)] px-4 py-2 text-xs font-semibold text-[var(--accent-vermilion)] hover:bg-[var(--bg-muted)] transition-colors duration-150 cursor-pointer"
       >
         <Plus className="h-4 w-4" />
         Thêm sự kiện Âm lịch cho ngày {lunar.day}/{lunar.month}
       </button>
 
-      <div className="grid grid-cols-1 gap-3 rounded-xl bg-[var(--bg-paper)] p-3.5 text-xs sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 rounded-xl bg-[var(--bg-paper)] p-4 text-sm sm:grid-cols-2">
         <div>
-          <p className="text-[var(--text-secondary)]">Tiết khí</p>
+          <p className="text-xs text-[var(--text-secondary)]">Tiết khí</p>
           <p className="mt-0.5 font-semibold">{solarTerm}</p>
         </div>
         <div>
-          <p className="text-[var(--text-secondary)]">Sao ngày</p>
+          <p className="text-xs text-[var(--text-secondary)]">Sao ngày</p>
           <p className="mt-0.5 font-semibold">{quality.starName}</p>
         </div>
-        <div className="flex items-start gap-1.5">
-          <Compass className="mt-0.5 h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+        <div className="flex items-start gap-2">
+          <Compass className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-bronze)]" />
           <div>
-            <p className="text-[var(--text-secondary)]">Hướng xuất hành</p>
-            <p className="mt-0.5 font-medium">
+            <p className="text-xs text-[var(--text-secondary)]">Hướng xuất hành</p>
+            <p className="mt-0.5 text-xs font-medium leading-relaxed">
               Hỷ Thần: <strong>{directions.hyThan}</strong> · Tài Thần:{' '}
               <strong>{directions.taiThan}</strong>
             </p>
           </div>
         </div>
-        <div className="flex items-start gap-1.5">
-          <Users className="mt-0.5 h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+        <div className="flex items-start gap-2">
+          <Users className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-bronze)]" />
           <div>
-            <p className="text-[var(--text-secondary)]">Tuổi xung</p>
-            <p className="mt-0.5 font-medium">{conflictingAges.join(', ')}</p>
+            <p className="text-xs text-[var(--text-secondary)]">Tuổi xung</p>
+            <p className="mt-0.5 text-xs font-medium leading-relaxed">
+              {conflictingAges.join(', ')}
+            </p>
           </div>
         </div>
       </div>
 
       <div>
-        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+        <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
           <Clock className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
           <span>Giờ Hoàng Đạo trong ngày</span>
         </div>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {hours
             .filter((h) => h.isHoangDao)
             .map((h) => (
               <div
                 key={h.chi}
-                className="rounded-lg border border-[var(--good-day)]/25 bg-[var(--good-day)]/10 px-2.5 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--good-day)]/25 bg-[var(--good-day)]/10 px-3 py-2 text-xs"
               >
                 <span className="font-semibold text-[var(--good-day)]">Giờ {h.chi}</span>
-                <p className="text-[11px] text-[var(--text-secondary)]">{h.range}</p>
+                <p className="tabular-nums mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                  {h.range}
+                </p>
               </div>
             ))}
         </div>

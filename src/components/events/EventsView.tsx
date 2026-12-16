@@ -175,11 +175,11 @@ export function EventsView({
             return (
               <div
                 key={event.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs dark:ring-1 dark:ring-white/5"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[var(--accent-vermilion)]/15 px-2.5 py-0.5 text-xs font-bold text-[var(--accent-vermilion)]">
+                    <span className="tabular-nums rounded-full bg-[var(--accent-vermilion)]/15 px-2.5 py-0.5 text-xs font-bold text-[var(--accent-vermilion)]">
                       {countdownLabel}
                     </span>
                     <span className="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
@@ -213,14 +213,14 @@ export function EventsView({
                   <button
                     onClick={() => onEditEvent(event)}
                     aria-label="Sửa sự kiện"
-                    className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => onDeleteEvent(event.id)}
                     aria-label="Xóa sự kiện"
-                    className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--text-secondary)] hover:text-[var(--accent-vermilion)] cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-vermilion)] cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

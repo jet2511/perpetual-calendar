@@ -53,7 +53,8 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
           </h3>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] cursor-pointer"
+            aria-label="Đóng"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -67,7 +68,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               placeholder="Ví dụ: Giỗ Ông Nội, Sinh nhật Mẹ..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
             />
           </label>
 
@@ -77,7 +78,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as EventCategory)}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -92,7 +93,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               <select
                 value={calendarType}
                 onChange={(e) => setCalendarType(e.target.value as 'lunar' | 'solar')}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
               >
                 <option value="lunar">Âm lịch</option>
                 <option value="solar">Dương lịch</option>
@@ -109,7 +110,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
                 max={calendarType === 'lunar' ? 30 : 31}
                 value={day}
                 onChange={(e) => setDay(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
               />
             </label>
             <label className="block">
@@ -120,7 +121,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
                 max={12}
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
               />
             </label>
           </div>
@@ -143,7 +144,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
             <select
               value={reminderDaysBefore}
               onChange={(e) => setReminderDaysBefore(Number(e.target.value))}
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
             >
               <option value={0}>Đúng ngày</option>
               <option value={1}>Trước 1 ngày</option>
@@ -159,7 +160,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Ghi chú thêm..."
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-2 text-base sm:text-sm"
             />
           </label>
 
@@ -167,13 +168,13 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold cursor-pointer"
+              className="min-h-[44px] rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+              className="min-h-[44px] rounded-xl bg-[var(--accent-vermilion)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
             >
               Lưu Sự Kiện
             </button>

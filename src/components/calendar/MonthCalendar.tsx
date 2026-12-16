@@ -1,10 +1,10 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getDayDetails, toIsoDate } from '../../lib/lunar';
 import { EventOccurrence } from '../../lib/events/types';
 
 interface MonthCalendarProps {
   viewYear: number;
-  viewMonth: number; // 1..12
+  viewMonth: number;
   selectedDate: Date;
   onSelectDate: (d: Date) => void;
   onChangeMonth: (year: number, month: number) => void;
@@ -48,21 +48,25 @@ export function MonthCalendar({
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Chọn tháng"
-            value={viewMonth}
-            onChange={(e) => onChangeMonth(viewYear, Number(e.target.value))}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-2.5 py-1.5 font-serif-display text-lg font-bold cursor-pointer"
-          >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-              <option key={m} value={m}>
-                Tháng {m}
-              </option>
-            ))}
-          </select>
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center divide-x divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)]">
+          <div className="relative flex items-center">
+            <select
+              aria-label="Chọn tháng"
+              value={viewMonth}
+              onChange={(e) => onChangeMonth(viewYear, Number(e.target.value))}
+              className="min-h-[44px] appearance-none bg-transparent pl-3.5 pr-8 font-serif-display text-lg font-bold cursor-pointer"
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                <option key={m} value={m}>
+                  Tháng {m}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-[var(--text-secondary)]" />
+          </div>
+
           <input
             type="number"
             aria-label="Chọn năm"
@@ -73,45 +77,46 @@ export function MonthCalendar({
               const y = Number(e.target.value);
               if (y >= 1900 && y <= 2100) onChangeMonth(y, viewMonth);
             }}
-            className="w-24 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-2.5 py-1.5 font-serif-display text-lg font-bold"
+            className="tabular-nums min-h-[44px] w-24 bg-transparent px-3 text-center font-serif-display text-lg font-bold"
           />
         </div>
-        <div className="flex items-center gap-1.5">
+
+        <div className="flex items-center gap-2">
           <button
             onClick={onGoToday}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-medium hover:border-[var(--accent-bronze)] transition-colors cursor-pointer"
+            className="min-h-[44px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 text-xs font-semibold hover:border-[var(--accent-bronze)] transition-colors duration-150 cursor-pointer"
           >
             Hôm nay
           </button>
           <button
             onClick={handlePrev}
             aria-label="Tháng trước"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--bg-muted)] cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] transition-colors duration-150 cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             onClick={handleNext}
             aria-label="Tháng sau"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--bg-muted)] cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] transition-colors duration-150 cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="mb-2 grid grid-cols-7 text-center text-xs font-semibold text-[var(--text-secondary)]">
+      <div className="mb-2 grid grid-cols-7 text-center text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
         {WEEKDAY_HEADERS.map((w, idx) => (
-          <div key={w} className={`py-1.5 ${idx === 6 ? 'text-[var(--accent-vermilion)]' : ''}`}>
+          <div key={w} className={`py-2 ${idx === 6 ? 'text-[var(--accent-vermilion)]' : ''}`}>
             {w}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+      <div className="grid grid-cols-7 gap-1.5">
         {cells.map((cell, idx) => {
           if (!cell) {
-            return <div key={`empty-${idx}`} className="h-14 sm:h-16" />;
+            return <div key={`empty-${idx}`} className="h-16 sm:h-[72px]" />;
           }
           const info = getDayDetails(cell);
           const iso = info.solar.iso;
@@ -126,15 +131,17 @@ export function MonthCalendar({
             <button
               key={iso}
               onClick={() => onSelectDate(cell)}
-              className={`relative flex h-14 flex-col items-center justify-between rounded-xl border p-1.5 transition-all cursor-pointer sm:h-16 ${
+              className={`group relative flex h-16 flex-col items-center justify-between rounded-xl border p-1.5 transition-all duration-150 cursor-pointer sm:h-[72px] sm:p-2 ${
                 isSelected
-                  ? 'border-[var(--accent-vermilion)] bg-[var(--accent-vermilion)]/10 ring-1 ring-[var(--accent-vermilion)]'
+                  ? 'border-[var(--accent-vermilion)] bg-[var(--accent-vermilion)]/10 ring-1 ring-[var(--accent-vermilion)] shadow-xs'
                   : isToday
-                  ? 'border-[var(--accent-bronze)] bg-[var(--bg-muted)]/70'
+                  ? 'border-[var(--accent-bronze)] bg-[var(--bg-muted)]'
+                  : isSunday
+                  ? 'border-transparent bg-black/[0.025] dark:bg-white/[0.03] hover:border-[var(--border-subtle)]'
                   : 'border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--bg-paper)]'
               }`}
             >
-              <div className="flex w-full items-start justify-between">
+              <div className="flex w-full items-center justify-between">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     info.quality.isHoangDao ? 'bg-[var(--good-day)]' : 'bg-transparent'
@@ -147,7 +154,7 @@ export function MonthCalendar({
               </div>
 
               <span
-                className={`text-sm font-semibold leading-none sm:text-base ${
+                className={`tabular-nums text-base font-semibold leading-none sm:text-lg ${
                   isSunday || hasHoliday
                     ? 'text-[var(--accent-vermilion)]'
                     : 'text-[var(--text-primary)]'
@@ -157,9 +164,9 @@ export function MonthCalendar({
               </span>
 
               <span
-                className={`text-[10px] leading-none ${
+                className={`tabular-nums text-[11px] leading-none ${
                   isSpecialLunar
-                    ? 'font-semibold text-[var(--accent-vermilion)]'
+                    ? 'rounded-full bg-[var(--accent-vermilion)]/12 px-1.5 py-0.5 font-semibold text-[var(--accent-vermilion)]'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
@@ -172,11 +179,11 @@ export function MonthCalendar({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
-        <span className="flex items-center gap-1.5">
+      <div className="mt-4 flex flex-wrap items-center gap-5 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-secondary)]">
+        <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--good-day)]" /> Ngày Hoàng Đạo
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--accent-vermilion)]" /> Ngày Lễ / Sự kiện
         </span>
       </div>
