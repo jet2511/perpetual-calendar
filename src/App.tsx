@@ -58,7 +58,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen pb-20 md:pb-8">
+    <div className="min-h-dvh pb-24 md:pb-10">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--accent-vermilion)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Chuyển đến nội dung chính
+      </a>
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -67,36 +73,38 @@ export default function App() {
         eventCount={events.length}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        {activeTab === 'calendar' && (
-          <CalendarView
-            selectedDate={selectedDate}
-            viewYear={viewYear}
-            viewMonth={viewMonth}
-            onSelectDate={setSelectedDate}
-            onChangeMonth={(y, m) => {
-              setViewYear(y);
-              setViewMonth(m);
-            }}
-            onGoToday={handleGoToday}
-            eventsByIso={eventsByIso}
-            onAddEventForDate={handleOpenAddEventForDate}
-          />
-        )}
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-6">
+        <div key={activeTab} className="animate-ui-fade">
+          {activeTab === 'calendar' && (
+            <CalendarView
+              selectedDate={selectedDate}
+              viewYear={viewYear}
+              viewMonth={viewMonth}
+              onSelectDate={setSelectedDate}
+              onChangeMonth={(y, m) => {
+                setViewYear(y);
+                setViewMonth(m);
+              }}
+              onGoToday={handleGoToday}
+              eventsByIso={eventsByIso}
+              onAddEventForDate={handleOpenAddEventForDate}
+            />
+          )}
 
-        {activeTab === 'converter' && <DateConverterView onJumpToDate={handleJumpToDate} />}
+          {activeTab === 'converter' && <DateConverterView onJumpToDate={handleJumpToDate} />}
 
-        {activeTab === 'events' && (
-          <EventsView
-            events={events}
-            upcomingOccurrences={upcomingOccurrences}
-            onOpenNewModal={() => setModalInitial({})}
-            onEditEvent={(ev) => setModalInitial(ev)}
-            onDeleteEvent={deleteEvent}
-            onImportEvents={importEvents}
-            onJumpToDate={handleJumpToDate}
-          />
-        )}
+          {activeTab === 'events' && (
+            <EventsView
+              events={events}
+              upcomingOccurrences={upcomingOccurrences}
+              onOpenNewModal={() => setModalInitial({})}
+              onEditEvent={(ev) => setModalInitial(ev)}
+              onDeleteEvent={deleteEvent}
+              onImportEvents={importEvents}
+              onJumpToDate={handleJumpToDate}
+            />
+          )}
+        </div>
       </main>
 
       <BottomNav

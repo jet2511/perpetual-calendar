@@ -40,7 +40,7 @@ export function Header({
           </div>
         </div>
 
-        <nav className="hidden items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 md:flex">
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 md:flex">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -48,7 +48,8 @@ export function Header({
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 cursor-pointer ${
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? 'bg-[var(--bg-card)] text-[var(--accent-vermilion)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -57,7 +58,7 @@ export function Header({
                 <Icon className="h-4 w-4" />
                 <span>{tab.label}</span>
                 {tab.id === 'events' && eventCount > 0 && (
-                  <span className="tabular-nums rounded-full bg-[var(--accent-vermilion)]/15 px-1.5 py-0.5 text-xs font-semibold text-[var(--accent-vermilion)]">
+                  <span className="tabular-nums rounded-full bg-[var(--accent-vermilion)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--accent-vermilion)]">
                     {eventCount}
                   </span>
                 )}
@@ -69,7 +70,7 @@ export function Header({
         <button
           onClick={onToggleTheme}
           aria-label="Đổi giao diện sáng/tối"
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-secondary)] hover:border-[var(--accent-bronze)] hover:text-[var(--text-primary)] transition-colors duration-150 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-secondary)] transition-[border-color,color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:text-[var(--text-primary)] active:scale-95 cursor-pointer"
         >
           {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
         </button>

@@ -4,40 +4,57 @@
 
 @layer base {
   :root {
-    --bg-paper: #f8f3ea;
-    --bg-card: #fffdf8;
-    --bg-muted: #efe6d8;
-    --text-primary: #241b17;
-    --text-secondary: #68584e;
-    --border-subtle: #e3d5c3;
+    --bg-paper: #f7f2e8;
+    --bg-card: #fffdf9;
+    --bg-muted: #efe6d7;
+    --text-primary: #221915;
+    --text-secondary: #5f5046;
+    --border-subtle: #e2d4c0;
     --accent-vermilion: #9e2a2b;
     --accent-bronze: #b07d3c;
-    --good-day: #266449;
+    --accent-bronze-text: #835821;
+    --good-day: #226045;
     --bad-day: #855226;
+    color-scheme: light;
   }
 
   .dark {
-    --bg-paper: #14100e;
-    --bg-card: #1e1815;
+    --bg-paper: #130f0d;
+    --bg-card: #1d1714;
     --bg-muted: #2a211d;
     --text-primary: #f5ede2;
-    --text-secondary: #b8a89a;
-    --border-subtle: #3a2f29;
-    --accent-vermilion: #e05656;
+    --text-secondary: #c0b0a2;
+    --border-subtle: #3b302a;
+    --accent-vermilion: #e45d5d;
     --accent-bronze: #dba974;
+    --accent-bronze-text: #e2b583;
     --good-day: #58c090;
-    --bad-day: #d1915a;
+    --bad-day: #d6965f;
+    color-scheme: dark;
   }
 
   body {
     background-color: var(--bg-paper);
     color: var(--text-primary);
-    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   .font-serif-display {
-    font-family: 'Newsreader', Georgia, serif;
+    font-family: 'Lora', Georgia, serif;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  /* Hide native number input spinners for cleaner numeric fields */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
   }
 
   button:focus-visible,
@@ -57,4 +74,62 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-dropdown-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-ui-fade {
+  animation: ui-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-modal {
+  animation: ui-modal-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-dropdown {
+  animation: ui-dropdown-pop 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-backdrop {
+  animation: ui-backdrop-fade 180ms ease-out both;
 }

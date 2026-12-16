@@ -1,8 +1,9 @@
-import { ChangeEvent, useRef, useState } from 'react';
-import { CalendarPlus, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { CalendarPlus, Download, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { generateICS } from '../../lib/events/ics';
 import { parseImportedEventsJson } from '../../lib/events/storage';
 import { EventOccurrence, LunarEvent } from '../../lib/events/types';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface EventsViewProps {
   events: LunarEvent[];
@@ -36,6 +37,13 @@ export function EventsView({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<'all' | LunarEvent['category']>('all');
+  const [pendingDelete, setPendingDelete] = useState<LunarEvent | null>(null);
+
+  useEffect(() => {
+    if (!statusMsg) return;
+    const timer = window.setTimeout(() => setStatusMsg(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [statusMsg]);
 
   const CATEGORY_LABELS: Record<LunarEvent['category'], string> = {
     gio: 'Ngày Giỗ',
@@ -84,7 +92,7 @@ export function EventsView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif-display text-2xl font-bold">Sự Kiện Âm Lịch Của Tôi</h2>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Lưu trữ cục bộ trên trình duyệt · Xuất .ics để nhận nhắc nhở trên điện thoại
           </p>
         </div>
@@ -92,7 +100,7 @@ export function EventsView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={onOpenNewModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-vermilion)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-vermilion)] px-4 py-2 text-sm font-semibold text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             Thêm sự kiện
@@ -100,22 +108,22 @@ export function EventsView({
           <button
             onClick={handleExportIcs}
             disabled={events.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold transition-[border-color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
-            <CalendarPlus className="h-4 w-4 text-[var(--accent-bronze)]" />
+            <CalendarPlus className="h-4 w-4 text-[var(--accent-bronze-text)]" />
             Xuất .ICS (5 năm)
           </button>
           <button
             onClick={handleExportJson}
             disabled={events.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold transition-[border-color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Download className="h-4 w-4" />
             JSON
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold transition-[border-color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] active:scale-[0.97] cursor-pointer"
           >
             <Upload className="h-4 w-4" />
             Khôi phục
@@ -131,21 +139,34 @@ export function EventsView({
       </div>
 
       {statusMsg && (
-        <div className="rounded-xl border border-[var(--accent-bronze)]/40 bg-[var(--bg-muted)] px-4 py-2.5 text-xs font-medium">
-          {statusMsg}
+        <div
+          role="status"
+          aria-live="polite"
+          className="animate-ui-fade flex items-center justify-between gap-3 rounded-xl border border-[var(--accent-bronze)]/40 bg-[var(--bg-muted)] px-4 py-2.5 text-xs font-medium"
+        >
+          <span>{statusMsg}</span>
+          <button
+            type="button"
+            onClick={() => setStatusMsg(null)}
+            aria-label="Đóng thông báo"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
       {events.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {(['all', 'gio', 'sinh-nhat', 'cong-viec', 'khac'] as const).map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              aria-pressed={categoryFilter === cat}
+              className={`min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
                 categoryFilter === cat
-                  ? 'bg-[var(--accent-vermilion)] text-white'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--accent-vermilion)] text-white shadow-xs'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-bronze)] hover:text-[var(--text-primary)]'
               }`}
             >
               {cat === 'all' ? 'Tất cả' : CATEGORY_LABELS[cat]}
@@ -157,7 +178,7 @@ export function EventsView({
       {filteredOccurrences.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] p-10 text-center">
           <p className="font-serif-display text-lg font-semibold">Chưa có sự kiện nào</p>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Thêm ngày giỗ, sinh nhật Âm lịch hoặc ngày kỷ niệm để theo dõi đếm ngược hàng năm.
           </p>
         </div>
@@ -175,14 +196,14 @@ export function EventsView({
             return (
               <div
                 key={event.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs dark:ring-1 dark:ring-white/5"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-[var(--accent-bronze)]/60 hover:shadow-sm dark:ring-1 dark:ring-white/5"
               >
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="tabular-nums rounded-full bg-[var(--accent-vermilion)]/15 px-2.5 py-0.5 text-xs font-bold text-[var(--accent-vermilion)]">
                       {countdownLabel}
                     </span>
-                    <span className="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                    <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
                       {CATEGORY_LABELS[event.category]}
                     </span>
                     <h3 className="font-semibold text-[var(--text-primary)]">{event.title}</h3>
@@ -198,7 +219,7 @@ export function EventsView({
                           new Date(solarDate.year, solarDate.month - 1, solarDate.day)
                         )
                       }
-                      className="font-semibold text-[var(--accent-vermilion)] underline cursor-pointer"
+                      className="font-semibold text-[var(--accent-vermilion)] underline underline-offset-2 cursor-pointer"
                     >
                       {solarDate.day}/{solarDate.month}/{solarDate.year}
                     </button>
@@ -209,18 +230,18 @@ export function EventsView({
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => onEditEvent(event)}
-                    aria-label="Sửa sự kiện"
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                    aria-label={`Sửa sự kiện ${event.title}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-[border-color,color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] active:scale-95 cursor-pointer"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
-                    onClick={() => onDeleteEvent(event.id)}
-                    aria-label="Xóa sự kiện"
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-vermilion)] cursor-pointer"
+                    onClick={() => setPendingDelete(event)}
+                    aria-label={`Xóa sự kiện ${event.title}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-[border-color,color,background-color,transform] duration-150 hover:border-[var(--accent-vermilion)]/50 hover:bg-[var(--accent-vermilion)]/10 hover:text-[var(--accent-vermilion)] active:scale-95 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -230,6 +251,25 @@ export function EventsView({
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Xóa sự kiện?"
+        description={
+          pendingDelete
+            ? `Bạn có chắc muốn xóa "${pendingDelete.title}"? Hành động này không thể hoàn tác.`
+            : ''
+        }
+        confirmLabel="Xóa sự kiện"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            onDeleteEvent(pendingDelete.id);
+            setStatusMsg(`Đã xóa sự kiện "${pendingDelete.title}".`);
+          }
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }
