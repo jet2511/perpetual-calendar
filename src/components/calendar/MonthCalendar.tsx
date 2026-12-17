@@ -74,7 +74,7 @@ export function MonthCalendar({
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+    <section className="flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Select
@@ -144,7 +144,7 @@ export function MonthCalendar({
         ))}
       </div>
 
-      <div key={`${viewYear}-${viewMonth}`} className="animate-ui-fade grid grid-cols-7 gap-1.5">
+      <div key={`${viewYear}-${viewMonth}`} className="animate-ui-fade mb-4 grid grid-cols-7 gap-1.5">
         {monthCells.map((cell, idx) => {
           if (!cell) {
             return <div key={`empty-${idx}`} className="h-16 sm:h-[74px]" />;
@@ -219,7 +219,7 @@ export function MonthCalendar({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-5 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-secondary)]">
+      <div className="mt-auto flex flex-wrap items-center gap-5 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--good-day)]" /> Ngày Hoàng Đạo
         </span>

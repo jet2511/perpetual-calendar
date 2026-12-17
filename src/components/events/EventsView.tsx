@@ -88,7 +88,7 @@ export function EventsView({
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif-display text-2xl font-bold">Sự Kiện Âm Lịch Của Tôi</h2>
@@ -183,7 +183,7 @@ export function EventsView({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {filteredOccurrences.map((occ) => {
             const { event, solarDate, daysUntil, adjustedFromDay30 } = occ;
             const countdownLabel =

@@ -40,7 +40,7 @@ export function Header({
           </div>
         </div>
 
-        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 md:flex">
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 md:grid md:grid-cols-3">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -49,7 +49,7 @@ export function Header({
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? 'bg-[var(--bg-card)] text-[var(--accent-vermilion)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

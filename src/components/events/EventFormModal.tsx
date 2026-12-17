@@ -32,8 +32,8 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
   const [calendarType, setCalendarType] = useState<'lunar' | 'solar'>(
     initial?.calendarType ?? 'lunar'
   );
-  const [day, setDay] = useState(initial?.day ?? 1);
-  const [month, setMonth] = useState(initial?.month ?? 1);
+  const [day, setDay] = useState(String(initial?.day ?? 1));
+  const [month, setMonth] = useState(String(initial?.month ?? 1));
   const [isLeapMonth, setIsLeapMonth] = useState(initial?.isLeapMonth ?? false);
   const [reminderDaysBefore, setReminderDaysBefore] = useState(
     initial?.reminderDaysBefore ?? 1
@@ -50,13 +50,15 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    const dayNum = Number(day);
+    const monthNum = Number(month);
+    if (!title.trim() || !dayNum || !monthNum) return;
     onSave({
       title: title.trim(),
       category,
       calendarType,
-      day,
-      month,
+      day: dayNum,
+      month: monthNum,
       isLeapMonth: calendarType === 'lunar' ? isLeapMonth : false,
       reminderDaysBefore,
       note: note.trim() || undefined,
@@ -158,10 +160,11 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               <input
                 type="number"
                 inputMode="numeric"
+                required
                 min={1}
                 max={calendarType === 'lunar' ? 30 : 31}
                 value={day}
-                onChange={(e) => setDay(Number(e.target.value))}
+                onChange={(e) => setDay(e.target.value)}
                 className={`tabular-nums ${FIELD_CLASS}`}
               />
             </label>
@@ -170,10 +173,11 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               <input
                 type="number"
                 inputMode="numeric"
+                required
                 min={1}
                 max={12}
                 value={month}
-                onChange={(e) => setMonth(Number(e.target.value))}
+                onChange={(e) => setMonth(e.target.value)}
                 className={`tabular-nums ${FIELD_CLASS}`}
               />
             </label>
