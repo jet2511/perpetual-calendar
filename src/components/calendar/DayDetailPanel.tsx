@@ -25,12 +25,12 @@ export function DayDetailPanel({
               {solar.weekday} · Tháng {solar.month}/{solar.year}
             </p>
             <div className="mt-1.5 flex items-center gap-4">
-              <span className="tabular-nums font-serif-display text-6xl font-bold leading-none text-[var(--accent-vermilion)]">
+              <span className="tabular-nums font-display text-6xl font-bold leading-none text-[var(--accent-vermilion)]">
                 {solar.day}
               </span>
               <div className="border-l border-[var(--border-subtle)] pl-4">
                 <p className="text-xs font-medium text-[var(--text-secondary)]">Âm lịch</p>
-                <p className="tabular-nums font-serif-display text-2xl font-bold text-[var(--text-primary)]">
+                <p className="tabular-nums font-display text-2xl font-bold text-[var(--text-primary)]">
                   {lunar.day}/{lunar.month}
                   {lunar.isLeap && (
                     <span className="ml-1.5 rounded-md bg-[var(--accent-vermilion)]/12 px-1.5 py-0.5 font-sans text-xs font-semibold text-[var(--accent-vermilion)]">

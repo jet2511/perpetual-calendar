@@ -51,7 +51,17 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
       const dNum = Number(sDay);
       const mNum = Number(sMonth);
       const yNum = Number(sYear);
-      if (yNum < 1900 || yNum > 2100 || mNum < 1 || mNum > 12 || dNum < 1 || dNum > 31) {
+      if (
+        !Number.isInteger(yNum) ||
+        !Number.isInteger(mNum) ||
+        !Number.isInteger(dNum) ||
+        yNum < 1900 ||
+        yNum > 2100 ||
+        mNum < 1 ||
+        mNum > 12 ||
+        dNum < 1 ||
+        dNum > 31
+      ) {
         return { date: null, error: 'Vui lòng nhập ngày Dương hợp lệ (năm 1900–2100).' };
       }
       const d = new Date(yNum, mNum - 1, dNum);
@@ -75,7 +85,17 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
     const dNum = Number(lDay);
     const mNum = Number(lMonth);
     const yNum = Number(lYear);
-    if (yNum < 1900 || yNum > 2100 || mNum < 1 || mNum > 12 || dNum < 1 || dNum > 30) {
+    if (
+      !Number.isInteger(yNum) ||
+      !Number.isInteger(mNum) ||
+      !Number.isInteger(dNum) ||
+      yNum < 1900 ||
+      yNum > 2100 ||
+      mNum < 1 ||
+      mNum > 12 ||
+      dNum < 1 ||
+      dNum > 30
+    ) {
       return { date: null, error: 'Vui lòng nhập ngày Âm hợp lệ (năm 1900–2100).' };
     }
     const solar = convertLunar2Solar(dNum, mNum, yNum, lLeap && leapMonthInYear === mNum);
@@ -104,7 +124,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 lg:col-span-7 dark:ring-1 dark:ring-white/5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif-display text-2xl font-bold">Chuyển Đổi Âm ↔ Dương Lịch</h2>
+          <h2 className="font-display text-2xl font-bold">Chuyển Đổi Âm ↔ Dương Lịch</h2>
           <div className="flex rounded-xl bg-[var(--bg-muted)] p-1 text-xs font-semibold">
             <button
               type="button"
@@ -240,7 +260,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-xs text-[var(--text-secondary)]">Kết quả quy đổi</p>
-                <p className="mt-1 font-serif-display text-xl font-bold text-[var(--accent-vermilion)]">
+                <p className="mt-1 font-display text-xl font-bold text-[var(--accent-vermilion)]">
                   Dương: {details.solar.weekday}, {details.solar.day}/{details.solar.month}/
                   {details.solar.year}
                 </p>
@@ -268,7 +288,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
       <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 lg:col-span-5 dark:ring-1 dark:ring-white/5">
         <div className="mb-4 flex items-center gap-2">
           <ArrowRightLeft className="h-4 w-4 text-[var(--accent-bronze-text)]" />
-          <h3 className="font-serif-display text-lg font-bold">Tính khoảng cách giữa 2 ngày</h3>
+          <h3 className="font-display text-lg font-bold">Tính khoảng cách giữa 2 ngày</h3>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="text-xs font-medium text-[var(--text-secondary)]">

@@ -31,7 +31,7 @@ export function Header({
             <Compass className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-serif-display text-lg font-bold tracking-tight sm:text-xl">
+            <h1 className="font-display text-lg font-bold tracking-tight sm:text-xl">
               Lịch Vạn Niên
             </h1>
             <p className="hidden text-xs text-[var(--text-secondary)] sm:block">

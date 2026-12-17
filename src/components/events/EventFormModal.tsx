@@ -52,7 +52,15 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
     e.preventDefault();
     const dayNum = Number(day);
     const monthNum = Number(month);
-    if (!title.trim() || !dayNum || !monthNum) return;
+    if (
+      !title.trim() ||
+      !Number.isInteger(dayNum) ||
+      !Number.isInteger(monthNum) ||
+      dayNum < 1 ||
+      monthNum < 1
+    ) {
+      return;
+    }
     onSave({
       title: title.trim(),
       category,
@@ -79,7 +87,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
         className="animate-ui-modal w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-xl sm:p-6 dark:ring-1 dark:ring-white/10"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 id="event-modal-title" className="font-serif-display text-xl font-bold">
+          <h3 id="event-modal-title" className="font-display text-xl font-bold">
             {initial?.id ? 'Sửa Sự Kiện' : 'Thêm Sự Kiện Lặp Hàng Năm'}
           </h3>
           <button
