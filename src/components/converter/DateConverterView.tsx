@@ -19,14 +19,14 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
   const today = new Date();
   const [mode, setMode] = useState<'solar2lunar' | 'lunar2solar'>('solar2lunar');
 
-  const [sDay, setSDay] = useState(today.getDate());
-  const [sMonth, setSMonth] = useState(today.getMonth() + 1);
-  const [sYear, setSYear] = useState(today.getFullYear());
+  const [sDay, setSDay] = useState(String(today.getDate()));
+  const [sMonth, setSMonth] = useState(String(today.getMonth() + 1));
+  const [sYear, setSYear] = useState(String(today.getFullYear()));
 
   const initLunar = convertSolar2Lunar(today.getDate(), today.getMonth() + 1, today.getFullYear());
-  const [lDay, setLDay] = useState(initLunar.day);
-  const [lMonth, setLMonth] = useState(initLunar.month);
-  const [lYear, setLYear] = useState(initLunar.year);
+  const [lDay, setLDay] = useState(String(initLunar.day));
+  const [lMonth, setLMonth] = useState(String(initLunar.month));
+  const [lYear, setLYear] = useState(String(initLunar.year));
   const [lLeap, setLLeap] = useState(initLunar.isLeap);
 
   const [diffA, setDiffA] = useState(
@@ -36,36 +36,73 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
   );
   const [diffB, setDiffB] = useState(`${today.getFullYear() + 1}-01-01`);
 
-  const leapMonthInYear = useMemo(() => getLeapMonthOfYear(lYear), [lYear]);
+  const lMonthNum = Number(lMonth);
+  const lYearNum = Number(lYear);
+  const leapMonthInYear = useMemo(
+    () => (lYearNum >= 1900 && lYearNum <= 2100 ? getLeapMonthOfYear(lYearNum) : 0),
+    [lYearNum]
+  );
 
   const conversion = useMemo(() => {
     if (mode === 'solar2lunar') {
-      if (sYear < 1900 || sYear > 2100 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > 31) {
+      if (!sDay || !sMonth || !sYear) {
+        return { date: null, error: null };
+      }
+      const dNum = Number(sDay);
+      const mNum = Number(sMonth);
+      const yNum = Number(sYear);
+      if (
+        !Number.isInteger(yNum) ||
+        !Number.isInteger(mNum) ||
+        !Number.isInteger(dNum) ||
+        yNum < 1900 ||
+        yNum > 2100 ||
+        mNum < 1 ||
+        mNum > 12 ||
+        dNum < 1 ||
+        dNum > 31
+      ) {
         return { date: null, error: 'Vui lòng nhập ngày Dương hợp lệ (năm 1900–2100).' };
       }
-      const d = new Date(sYear, sMonth - 1, sDay);
+      const d = new Date(yNum, mNum - 1, dNum);
       if (
         Number.isNaN(d.getTime()) ||
-        d.getFullYear() !== sYear ||
-        d.getMonth() !== sMonth - 1 ||
-        d.getDate() !== sDay
+        d.getFullYear() !== yNum ||
+        d.getMonth() !== mNum - 1 ||
+        d.getDate() !== dNum
       ) {
         return {
           date: null,
-          error: `Tháng ${sMonth}/${sYear} không có ngày ${sDay}.`,
+          error: `Tháng ${mNum}/${yNum} không có ngày ${dNum}.`,
         };
       }
       return { date: d, error: null };
     }
 
-    if (lYear < 1900 || lYear > 2100 || lMonth < 1 || lMonth > 12 || lDay < 1 || lDay > 30) {
+    if (!lDay || !lMonth || !lYear) {
+      return { date: null, error: null };
+    }
+    const dNum = Number(lDay);
+    const mNum = Number(lMonth);
+    const yNum = Number(lYear);
+    if (
+      !Number.isInteger(yNum) ||
+      !Number.isInteger(mNum) ||
+      !Number.isInteger(dNum) ||
+      yNum < 1900 ||
+      yNum > 2100 ||
+      mNum < 1 ||
+      mNum > 12 ||
+      dNum < 1 ||
+      dNum > 30
+    ) {
       return { date: null, error: 'Vui lòng nhập ngày Âm hợp lệ (năm 1900–2100).' };
     }
-    const solar = convertLunar2Solar(lDay, lMonth, lYear, lLeap && leapMonthInYear === lMonth);
+    const solar = convertLunar2Solar(dNum, mNum, yNum, lLeap && leapMonthInYear === mNum);
     if (solar.year === 0) {
       return {
         date: null,
-        error: `Không tìm thấy ngày ${lDay}/${lMonth} Âm lịch năm ${lYear} (có thể là tháng thiếu 29 ngày).`,
+        error: `Không tìm thấy ngày ${dNum}/${mNum} Âm lịch năm ${yNum} (có thể là tháng thiếu 29 ngày).`,
       };
     }
     return { date: new Date(solar.year, solar.month - 1, solar.day), error: null };
@@ -84,10 +121,10 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
   }, [diffA, diffB]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 lg:col-span-7 dark:ring-1 dark:ring-white/5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif-display text-2xl font-bold">Chuyển Đổi Âm ↔ Dương Lịch</h2>
+          <h2 className="font-display text-2xl font-bold">Chuyển Đổi Âm ↔ Dương Lịch</h2>
           <div className="flex rounded-xl bg-[var(--bg-muted)] p-1 text-xs font-semibold">
             <button
               type="button"
@@ -126,7 +163,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                 min={1}
                 max={31}
                 value={sDay}
-                onChange={(e) => setSDay(Number(e.target.value))}
+                onChange={(e) => setSDay(e.target.value)}
                 className={INPUT_CLASS}
               />
             </label>
@@ -138,7 +175,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                 min={1}
                 max={12}
                 value={sMonth}
-                onChange={(e) => setSMonth(Number(e.target.value))}
+                onChange={(e) => setSMonth(e.target.value)}
                 className={INPUT_CLASS}
               />
             </label>
@@ -150,7 +187,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                 min={1900}
                 max={2100}
                 value={sYear}
-                onChange={(e) => setSYear(Number(e.target.value))}
+                onChange={(e) => setSYear(e.target.value)}
                 className={INPUT_CLASS}
               />
             </label>
@@ -166,7 +203,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   min={1}
                   max={30}
                   value={lDay}
-                  onChange={(e) => setLDay(Number(e.target.value))}
+                  onChange={(e) => setLDay(e.target.value)}
                   className={INPUT_CLASS}
                 />
               </label>
@@ -178,7 +215,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   min={1}
                   max={12}
                   value={lMonth}
-                  onChange={(e) => setLMonth(Number(e.target.value))}
+                  onChange={(e) => setLMonth(e.target.value)}
                   className={INPUT_CLASS}
                 />
               </label>
@@ -190,12 +227,12 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   min={1900}
                   max={2100}
                   value={lYear}
-                  onChange={(e) => setLYear(Number(e.target.value))}
+                  onChange={(e) => setLYear(e.target.value)}
                   className={INPUT_CLASS}
                 />
               </label>
             </div>
-            {leapMonthInYear === lMonth && (
+            {leapMonthInYear !== null && leapMonthInYear === lMonthNum && (
               <label className="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-[var(--accent-vermilion)] cursor-pointer">
                 <input
                   type="checkbox"
@@ -203,7 +240,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
                   onChange={(e) => setLLeap(e.target.checked)}
                   className="h-4 w-4 rounded accent-[var(--accent-vermilion)] cursor-pointer"
                 />
-                Tháng {lMonth} Nhuận (năm {lYear} có tháng {leapMonthInYear} nhuận)
+                Tháng {lMonthNum} Nhuận (năm {lYearNum} có tháng {leapMonthInYear} nhuận)
               </label>
             )}
           </div>
@@ -223,7 +260,7 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-xs text-[var(--text-secondary)]">Kết quả quy đổi</p>
-                <p className="mt-1 font-serif-display text-xl font-bold text-[var(--accent-vermilion)]">
+                <p className="mt-1 font-display text-xl font-bold text-[var(--accent-vermilion)]">
                   Dương: {details.solar.weekday}, {details.solar.day}/{details.solar.month}/
                   {details.solar.year}
                 </p>
@@ -248,10 +285,10 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
         )}
       </section>
 
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+      <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 lg:col-span-5 dark:ring-1 dark:ring-white/5">
         <div className="mb-4 flex items-center gap-2">
           <ArrowRightLeft className="h-4 w-4 text-[var(--accent-bronze-text)]" />
-          <h3 className="font-serif-display text-lg font-bold">Tính khoảng cách giữa 2 ngày</h3>
+          <h3 className="font-display text-lg font-bold">Tính khoảng cách giữa 2 ngày</h3>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="text-xs font-medium text-[var(--text-secondary)]">

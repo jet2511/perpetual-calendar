@@ -32,8 +32,8 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
   const [calendarType, setCalendarType] = useState<'lunar' | 'solar'>(
     initial?.calendarType ?? 'lunar'
   );
-  const [day, setDay] = useState(initial?.day ?? 1);
-  const [month, setMonth] = useState(initial?.month ?? 1);
+  const [day, setDay] = useState(String(initial?.day ?? 1));
+  const [month, setMonth] = useState(String(initial?.month ?? 1));
   const [isLeapMonth, setIsLeapMonth] = useState(initial?.isLeapMonth ?? false);
   const [reminderDaysBefore, setReminderDaysBefore] = useState(
     initial?.reminderDaysBefore ?? 1
@@ -50,13 +50,23 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    const dayNum = Number(day);
+    const monthNum = Number(month);
+    if (
+      !title.trim() ||
+      !Number.isInteger(dayNum) ||
+      !Number.isInteger(monthNum) ||
+      dayNum < 1 ||
+      monthNum < 1
+    ) {
+      return;
+    }
     onSave({
       title: title.trim(),
       category,
       calendarType,
-      day,
-      month,
+      day: dayNum,
+      month: monthNum,
       isLeapMonth: calendarType === 'lunar' ? isLeapMonth : false,
       reminderDaysBefore,
       note: note.trim() || undefined,
@@ -77,7 +87,7 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
         className="animate-ui-modal w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-xl sm:p-6 dark:ring-1 dark:ring-white/10"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 id="event-modal-title" className="font-serif-display text-xl font-bold">
+          <h3 id="event-modal-title" className="font-display text-xl font-bold">
             {initial?.id ? 'Sửa Sự Kiện' : 'Thêm Sự Kiện Lặp Hàng Năm'}
           </h3>
           <button
@@ -158,10 +168,11 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               <input
                 type="number"
                 inputMode="numeric"
+                required
                 min={1}
                 max={calendarType === 'lunar' ? 30 : 31}
                 value={day}
-                onChange={(e) => setDay(Number(e.target.value))}
+                onChange={(e) => setDay(e.target.value)}
                 className={`tabular-nums ${FIELD_CLASS}`}
               />
             </label>
@@ -170,10 +181,11 @@ export function EventFormModal({ initial, onClose, onSave }: EventFormModalProps
               <input
                 type="number"
                 inputMode="numeric"
+                required
                 min={1}
                 max={12}
                 value={month}
-                onChange={(e) => setMonth(Number(e.target.value))}
+                onChange={(e) => setMonth(e.target.value)}
                 className={`tabular-nums ${FIELD_CLASS}`}
               />
             </label>

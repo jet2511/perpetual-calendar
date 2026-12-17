@@ -88,10 +88,10 @@ export function EventsView({
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif-display text-2xl font-bold">Sự Kiện Âm Lịch Của Tôi</h2>
+          <h2 className="font-display text-2xl font-bold">Sự Kiện Âm Lịch Của Tôi</h2>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Lưu trữ cục bộ trên trình duyệt · Xuất .ics để nhận nhắc nhở trên điện thoại
           </p>
@@ -177,13 +177,17 @@ export function EventsView({
 
       {filteredOccurrences.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-card)] p-10 text-center">
-          <p className="font-serif-display text-lg font-semibold">Chưa có sự kiện nào</p>
+          <p className="font-display text-lg font-semibold">Chưa có sự kiện nào</p>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Thêm ngày giỗ, sinh nhật Âm lịch hoặc ngày kỷ niệm để theo dõi đếm ngược hàng năm.
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div
+          className={`grid grid-cols-1 gap-3 ${
+            filteredOccurrences.length > 1 ? 'lg:grid-cols-2' : ''
+          }`}
+        >
           {filteredOccurrences.map((occ) => {
             const { event, solarDate, daysUntil, adjustedFromDay30 } = occ;
             const countdownLabel =

@@ -17,20 +17,20 @@ export function DayDetailPanel({
     details;
 
   return (
-    <aside className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
-      <div key={solar.iso} className="animate-ui-fade space-y-4">
+    <aside className="flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+      <div key={solar.iso} className="animate-ui-fade flex flex-1 flex-col gap-4">
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-bronze-text)]">
               {solar.weekday} · Tháng {solar.month}/{solar.year}
             </p>
             <div className="mt-1.5 flex items-center gap-4">
-              <span className="tabular-nums font-serif-display text-6xl font-bold leading-none text-[var(--accent-vermilion)]">
+              <span className="tabular-nums font-display text-6xl font-bold leading-none text-[var(--accent-vermilion)]">
                 {solar.day}
               </span>
               <div className="border-l border-[var(--border-subtle)] pl-4">
                 <p className="text-xs font-medium text-[var(--text-secondary)]">Âm lịch</p>
-                <p className="tabular-nums font-serif-display text-2xl font-bold text-[var(--text-primary)]">
+                <p className="tabular-nums font-display text-2xl font-bold text-[var(--text-primary)]">
                   {lunar.day}/{lunar.month}
                   {lunar.isLeap && (
                     <span className="ml-1.5 rounded-md bg-[var(--accent-vermilion)]/12 px-1.5 py-0.5 font-sans text-xs font-semibold text-[var(--accent-vermilion)]">
@@ -134,7 +134,7 @@ export function DayDetailPanel({
           </div>
         </div>
 
-        <div>
+        <div className="mt-auto pt-1">
           <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
             <Clock className="h-3.5 w-3.5 text-[var(--accent-bronze-text)]" />
             <span>Giờ Hoàng Đạo trong ngày</span>
