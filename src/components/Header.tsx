@@ -1,6 +1,6 @@
-import { Calendar, ArrowLeftRight, Bell, Moon, Sun, Compass } from 'lucide-react';
+import { Calendar, ArrowLeftRight, Bell, Moon, Sun, Compass, Sparkles } from 'lucide-react';
 
-export type AppTab = 'calendar' | 'converter' | 'events';
+export type AppTab = 'calendar' | 'auspicious' | 'converter' | 'events';
 
 interface HeaderProps {
   activeTab: AppTab;
@@ -12,6 +12,7 @@ interface HeaderProps {
 
 const TABS: { id: AppTab; label: string; icon: typeof Calendar }[] = [
   { id: 'calendar', label: 'Lịch Vạn Niên', icon: Calendar },
+  { id: 'auspicious', label: 'Xem Ngày', icon: Sparkles },
   { id: 'converter', label: 'Đổi Ngày', icon: ArrowLeftRight },
   { id: 'events', label: 'Sự Kiện', icon: Bell },
 ];
@@ -40,7 +41,7 @@ export function Header({
           </div>
         </div>
 
-        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 md:grid md:grid-cols-3">
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 md:grid md:grid-cols-4">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;

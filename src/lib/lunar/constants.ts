@@ -151,3 +151,124 @@ export const TAI_THAN_BY_CAN = [
   'Chính Tây',
   'Tây Bắc',
 ] as const;
+
+export interface TrucDefinition {
+  name: string;
+  rating: 'good' | 'neutral' | 'bad';
+  goodFor: string[];
+  avoidFor: string[];
+}
+
+export const TWELVE_TRUC: readonly TrucDefinition[] = [
+  {
+    name: 'Kiến',
+    rating: 'neutral',
+    goodFor: ['Xuất hành', 'Nhận chức', 'Ký kết nhỏ'],
+    avoidFor: ['Động thổ', 'Đào giếng', 'An táng'],
+  },
+  {
+    name: 'Trừ',
+    rating: 'good',
+    goodFor: ['Giải trừ xui xẻo', 'Chữa bệnh', 'Dọn dẹp'],
+    avoidFor: ['Khai trương lớn', 'Cưới hỏi', 'Cho vay'],
+  },
+  {
+    name: 'Mãn',
+    rating: 'good',
+    goodFor: ['Cưới hỏi', 'Khai trương', 'Cầu tài', 'Nhập kho'],
+    avoidFor: ['Kiện tụng', 'Chữa bệnh nặng'],
+  },
+  {
+    name: 'Bình',
+    rating: 'good',
+    goodFor: ['Sửa chữa', 'Giao dịch bình thường', 'Trồng cây'],
+    avoidFor: ['Khởi công đại sự', 'Kiện tụng'],
+  },
+  {
+    name: 'Định',
+    rating: 'good',
+    goodFor: ['Cưới hỏi', 'Ký hợp đồng', 'Nhập trạch', 'Nhận việc'],
+    avoidFor: ['Kiện tụng', 'Xuất hành xa'],
+  },
+  {
+    name: 'Chấp',
+    rating: 'neutral',
+    goodFor: ['Xây dựng nền móng', 'Tuyển dụng', 'Lập khế ước'],
+    avoidFor: ['Mở kho xuất tiền', 'Di chuyển chỗ ở'],
+  },
+  {
+    name: 'Phá',
+    rating: 'bad',
+    goodFor: ['Tháo dỡ công trình cũ', 'Chữa bệnh'],
+    avoidFor: ['Cưới hỏi', 'Khai trương', 'Ký kết', 'Động thổ'],
+  },
+  {
+    name: 'Nguy',
+    rating: 'bad',
+    goodFor: ['Cầu an', 'Tế tự'],
+    avoidFor: ['Leo cao', 'Đi sông biển', 'Khởi công', 'Cưới hỏi'],
+  },
+  {
+    name: 'Thành',
+    rating: 'good',
+    goodFor: ['Khai trương', 'Cưới hỏi', 'Nhập trạch', 'Ký hợp đồng'],
+    avoidFor: ['Kiện tụng', 'Tranh chấp'],
+  },
+  {
+    name: 'Thu',
+    rating: 'neutral',
+    goodFor: ['Thu hoạch', 'Đòi nợ', 'Nhập kho', 'Cầu tài'],
+    avoidFor: ['An táng', 'Mở hàng lớn', 'Xuất tiền'],
+  },
+  {
+    name: 'Khai',
+    rating: 'good',
+    goodFor: ['Khai trương', 'Động thổ', 'Nhập học', 'Xuất hành'],
+    avoidFor: ['An táng', 'Phá dỡ'],
+  },
+  {
+    name: 'Bế',
+    rating: 'bad',
+    goodFor: ['Đắp đê', 'Lấp hố', 'Tích trữ'],
+    avoidFor: ['Khai trương', 'Cưới hỏi', 'Xuất hành', 'Chữa mắt'],
+  },
+] as const;
+
+export interface Star28Definition {
+  name: string;
+  nature: 'good' | 'bad' | 'neutral';
+  summary: string;
+}
+
+export const TWENTY_EIGHT_STARS: readonly Star28Definition[] = [
+  { name: 'Giác', nature: 'good', summary: 'Tốt cho khởi tạo, cưới hỏi, thi cử' },
+  { name: 'Cang', nature: 'bad', summary: 'Kỵ cưới hỏi, động thổ, cầu tài' },
+  { name: 'Đê', nature: 'bad', summary: 'Không lợi khởi công, đi xa' },
+  { name: 'Phòng', nature: 'good', summary: 'Tốt cho xây dựng, nhập trạch, cưới hỏi' },
+  { name: 'Tâm', nature: 'bad', summary: 'Nên giữ việc thường, tránh đại sự' },
+  { name: 'Vĩ', nature: 'good', summary: 'Lợi hôn nhân, khai trương, xuất hành' },
+  { name: 'Cơ', nature: 'good', summary: 'Tốt cho giao dịch, tu sửa, cầu tài' },
+  { name: 'Đẩu', nature: 'good', summary: 'Lợi trồng trọt, dựng nhà, cầu phúc' },
+  { name: 'Ngưu', nature: 'bad', summary: 'Kỵ hôn nhân, xây cất lớn' },
+  { name: 'Nữ', nature: 'bad', summary: 'Tránh kiện tụng, cưới gả' },
+  { name: 'Hư', nature: 'bad', summary: 'Bất lợi khởi công, khai trương' },
+  { name: 'Nguy', nature: 'bad', summary: 'Nên thận trọng khi đi lại, xây dựng' },
+  { name: 'Thất', nature: 'good', summary: 'Tốt cho dựng nhà, khai trương, cầu tài' },
+  { name: 'Bích', nature: 'good', summary: 'Đại cát cho cưới hỏi, nhập trạch, học hành' },
+  { name: 'Khuê', nature: 'neutral', summary: 'Hợp học hành, tu sửa nhỏ' },
+  { name: 'Lâu', nature: 'good', summary: 'Tốt cho cưới hỏi, cầu tài, giao dịch' },
+  { name: 'Vị', nature: 'good', summary: 'Lợi khởi công, khai trương, yến tiệc' },
+  { name: 'Mão', nature: 'bad', summary: 'Kỵ mở hàng, động thổ' },
+  { name: 'Tất', nature: 'good', summary: 'Tốt cho xây dựng, hôn nhân, giao thương' },
+  { name: 'Chủy', nature: 'bad', summary: 'Tránh ký kết, khởi sự lớn' },
+  { name: 'Sâm', nature: 'good', summary: 'Lợi cầu danh, thi cử, khai trương' },
+  { name: 'Tỉnh', nature: 'good', summary: 'Tốt cho thăng tiến, tu sửa, nhập học' },
+  { name: 'Quỷ', nature: 'bad', summary: 'Kỵ cưới hỏi, xuất hành xa' },
+  { name: 'Liễu', nature: 'bad', summary: 'Tránh động thổ, khai trương' },
+  { name: 'Tinh', nature: 'neutral', summary: 'Hợp chỉnh trang, làm việc thường nhật' },
+  { name: 'Trương', nature: 'good', summary: 'Đại cát cho hôn nhân, mở hàng, cầu tài' },
+  { name: 'Dực', nature: 'bad', summary: 'Hạn chế cưới hỏi, khởi công mới' },
+  { name: 'Chẩn', nature: 'good', summary: 'Tốt cho xuất hành, nhập trạch, cầu tài' },
+] as const;
+
+export const STAR28_JD_OFFSET = 11;

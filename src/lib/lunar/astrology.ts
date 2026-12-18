@@ -6,9 +6,14 @@ import {
   HOANG_DAO_HOURS_BY_CHI,
   HOANG_DAO_OFFSETS,
   HY_THAN_BY_CAN,
+  STAR28_JD_OFFSET,
+  Star28Definition,
   TAI_THAN_BY_CAN,
   THANH_LONG_START_CHI,
   TIET_KHI,
+  TrucDefinition,
+  TWELVE_TRUC,
+  TWENTY_EIGHT_STARS,
 } from './constants';
 import { sunLongitudeDegrees } from './converter';
 
@@ -96,4 +101,49 @@ export function getConflictingAges(dayCanIndex: number, dayChiIndex: number): st
   const canA = (dayCanIndex + 4) % 10;
   const canB = (dayCanIndex + 6) % 10;
   return [`${CAN[canA]} ${CHI[oppChi]}`, `${CAN[canB]} ${CHI[oppChi]}`];
+}
+
+export type TrucInfo = TrucDefinition;
+export type Star28Info = Star28Definition;
+
+export interface DayAdvice {
+  shouldDo: string[];
+  avoid: string[];
+}
+
+export function getDayTruc(lunarMonth: number, dayChiIndex: number): TrucInfo {
+  const monthChi = (lunarMonth + 1) % 12;
+  const trucIndex = (((dayChiIndex - monthChi) % 12) + 12) % 12;
+  return TWELVE_TRUC[trucIndex];
+}
+
+export function getTwentyEightStar(jd: number): Star28Info {
+  const idx = (((jd + STAR28_JD_OFFSET) % 28) + 28) % 28;
+  return TWENTY_EIGHT_STARS[idx];
+}
+
+export function getDayAdvice(
+  truc: TrucInfo,
+  quality: DayQuality,
+  star28: Star28Info
+): DayAdvice {
+  const shouldDo = new Set<string>(truc.goodFor);
+  const avoid = new Set<string>(truc.avoidFor);
+
+  if (quality.isHoangDao) {
+    shouldDo.add('Giao dịch, gặp gỡ đối tác');
+  } else {
+    avoid.add('Khởi sự đại sự khi chưa chọn giờ đẹp');
+  }
+
+  if (star28.nature === 'good') {
+    shouldDo.add(`Sao ${star28.name} chiếu: thuận việc thiện lành`);
+  } else if (star28.nature === 'bad') {
+    avoid.add(`Sao ${star28.name}: hạn chế việc trọng đại`);
+  }
+
+  return {
+    shouldDo: Array.from(shouldDo),
+    avoid: Array.from(avoid),
+  };
 }

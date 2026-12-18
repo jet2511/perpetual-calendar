@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
+import { BellRing, X } from 'lucide-react';
 import { AppTab, Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { CalendarView } from './components/calendar/CalendarView';
+import { AuspiciousFinderView } from './components/auspicious/AuspiciousFinderView';
 import { DateConverterView } from './components/converter/DateConverterView';
 import { EventsView } from './components/events/EventsView';
 import { EventFormModal } from './components/events/EventFormModal';
 import { useTheme } from './hooks/useTheme';
 import { useEvents } from './hooks/useEvents';
+import { useQuickNotes } from './hooks/useQuickNotes';
+import { useReminders } from './hooks/useReminders';
 import { convertSolar2Lunar } from './lib/lunar';
 import { LunarEvent } from './lib/events/types';
 
@@ -21,6 +25,14 @@ export default function App() {
     importEvents,
     getOccurrencesBySolarMonth,
   } = useEvents();
+  const { notesMap, saveNote, importNotes } = useQuickNotes();
+  const {
+    dueReminders,
+    notificationsEnabled,
+    dismissedBanner,
+    dismissBanner,
+    toggleNotifications,
+  } = useReminders(upcomingOccurrences);
 
   const [activeTab, setActiveTab] = useState<AppTab>('calendar');
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
@@ -74,6 +86,45 @@ export default function App() {
       />
 
       <main id="main-content" className="mx-auto max-w-6xl px-4 py-6">
+        {dueReminders.length > 0 && !dismissedBanner && (
+          <div
+            role="status"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent-vermilion)]/35 bg-[var(--accent-vermilion)]/10 px-4 py-3 text-sm"
+          >
+            <div className="flex items-center gap-2.5">
+              <BellRing className="h-4 w-4 shrink-0 text-[var(--accent-vermilion)]" />
+              <span>
+                <strong>Nhắc sự kiện sắp tới:</strong>{' '}
+                {dueReminders[0].event.title} (
+                {dueReminders[0].daysUntil === 0
+                  ? 'Hôm nay'
+                  : `còn ${dueReminders[0].daysUntil} ngày`}
+                )
+                {dueReminders.length > 1 ? ` và ${dueReminders.length - 1} sự kiện khác` : ''}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const s = dueReminders[0].solarDate;
+                  handleJumpToDate(new Date(s.year, s.month - 1, s.day));
+                }}
+                className="rounded-lg bg-[var(--accent-vermilion)] px-3 py-1 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+              >
+                Xem ngày
+              </button>
+              <button
+                type="button"
+                onClick={dismissBanner}
+                aria-label="Ẩn nhắc nhở"
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
         <div key={activeTab} className="animate-ui-fade">
           {activeTab === 'calendar' && (
             <CalendarView
@@ -87,21 +138,30 @@ export default function App() {
               }}
               onGoToday={handleGoToday}
               eventsByIso={eventsByIso}
+              getOccurrencesBySolarMonth={getOccurrencesBySolarMonth}
               onAddEventForDate={handleOpenAddEventForDate}
+              notesMap={notesMap}
+              onSaveNote={saveNote}
             />
           )}
+
+          {activeTab === 'auspicious' && <AuspiciousFinderView onJumpToDate={handleJumpToDate} />}
 
           {activeTab === 'converter' && <DateConverterView onJumpToDate={handleJumpToDate} />}
 
           {activeTab === 'events' && (
             <EventsView
               events={events}
+              notesMap={notesMap}
               upcomingOccurrences={upcomingOccurrences}
               onOpenNewModal={() => setModalInitial({})}
               onEditEvent={(ev) => setModalInitial(ev)}
               onDeleteEvent={deleteEvent}
               onImportEvents={importEvents}
+              onImportNotes={importNotes}
               onJumpToDate={handleJumpToDate}
+              notificationsEnabled={notificationsEnabled}
+              onToggleNotifications={toggleNotifications}
             />
           )}
         </div>

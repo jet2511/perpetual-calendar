@@ -1,4 +1,4 @@
-import { Calendar, ArrowLeftRight, Bell } from 'lucide-react';
+import { Calendar, ArrowLeftRight, Bell, Sparkles } from 'lucide-react';
 import { AppTab } from './Header';
 
 interface BottomNavProps {
@@ -10,6 +10,7 @@ interface BottomNavProps {
 export function BottomNav({ activeTab, onTabChange, eventCount }: BottomNavProps) {
   const items: { id: AppTab; label: string; icon: typeof Calendar }[] = [
     { id: 'calendar', label: 'Lịch', icon: Calendar },
+    { id: 'auspicious', label: 'Xem ngày', icon: Sparkles },
     { id: 'converter', label: 'Đổi ngày', icon: ArrowLeftRight },
     { id: 'events', label: 'Sự kiện', icon: Bell },
   ];

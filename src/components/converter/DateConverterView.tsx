@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { ArrowRightLeft, CalendarCheck } from 'lucide-react';
+import { ArrowRightLeft, CalendarCheck, PlusCircle } from 'lucide-react';
 import {
   convertLunar2Solar,
   convertSolar2Lunar,
   getDayDetails,
   getLeapMonthOfYear,
   jdFromDate,
+  toIsoDate,
 } from '../../lib/lunar';
+import { addDaysToDate, getSpiritualMilestones } from '../../lib/lunar/dateMath';
 
 interface DateConverterViewProps {
   onJumpToDate: (date: Date) => void;
@@ -29,12 +31,11 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
   const [lYear, setLYear] = useState(String(initLunar.year));
   const [lLeap, setLLeap] = useState(initLunar.isLeap);
 
-  const [diffA, setDiffA] = useState(
-    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(
-      today.getDate()
-    ).padStart(2, '0')}`
-  );
+  const todayIso = toIsoDate(today);
+  const [diffA, setDiffA] = useState(todayIso);
   const [diffB, setDiffB] = useState(`${today.getFullYear() + 1}-01-01`);
+  const [offsetBaseIso, setOffsetBaseIso] = useState(todayIso);
+  const [offsetDays, setOffsetDays] = useState<string>('49');
 
   const lMonthNum = Number(lMonth);
   const lYearNum = Number(lYear);
@@ -120,8 +121,31 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
     return jdFromDate(bd, bm, by) - jdFromDate(ad, am, ay);
   }, [diffA, diffB]);
 
+  const offsetBaseDate = useMemo(() => {
+    const [y, m, d] = offsetBaseIso.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d);
+  }, [offsetBaseIso]);
+
+  const milestones = useMemo(
+    () => (offsetBaseDate ? getSpiritualMilestones(offsetBaseDate) : []),
+    [offsetBaseDate]
+  );
+
+  const offsetResult = useMemo(() => {
+    const trimmed = offsetDays.trim();
+    if (!offsetBaseDate || trimmed === '') return null;
+    const n = Number(trimmed);
+    if (!Number.isInteger(n) || Math.abs(n) > 36500) return null;
+    const target = addDaysToDate(offsetBaseDate, n);
+    return {
+      target,
+      details: getDayDetails(target),
+    };
+  }, [offsetBaseDate, offsetDays]);
+
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6 lg:col-span-7 dark:ring-1 dark:ring-white/5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-bold">Chuyển Đổi Âm ↔ Dương Lịch</h2>
@@ -316,6 +340,101 @@ export function DateConverterView({ onJumpToDate }: DateConverterViewProps) {
             {diffDays > 0 ? '(tương lai)' : diffDays < 0 ? '(đã qua)' : '(cùng ngày)'}
           </p>
         )}
+
+        <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+          <div className="mb-3 flex items-center gap-2">
+            <PlusCircle className="h-4 w-4 text-[var(--accent-bronze-text)]" />
+            <h3 className="font-display text-lg font-bold">Cộng / Trừ ngày &amp; Mốc phổ biến</h3>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="text-xs font-medium text-[var(--text-secondary)]">
+              Ngày gốc (Dương)
+              <input
+                type="date"
+                value={offsetBaseIso}
+                onChange={(e) => setOffsetBaseIso(e.target.value)}
+                className={`${INPUT_CLASS} dark:[color-scheme:dark]`}
+              />
+            </label>
+            <label className="text-xs font-medium text-[var(--text-secondary)]">
+              Số ngày (+ / -)
+              <input
+                type="number"
+                value={offsetDays}
+                onChange={(e) => setOffsetDays(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </label>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {[-7, 30, 49, 100, 365].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setOffsetDays(String(preset))}
+                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                  Number(offsetDays) === preset
+                    ? 'border-[var(--accent-vermilion)] bg-[var(--accent-vermilion)] text-white'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {preset > 0 ? `+${preset}` : preset} ngày
+              </button>
+            ))}
+          </div>
+
+          {(offsetResult || offsetBaseDate) && (
+            <div className="mt-4 space-y-3">
+              {offsetResult && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent-bronze)]/40 bg-[var(--bg-paper)] p-3.5 text-sm">
+                  <div>
+                    <p className="text-xs text-[var(--text-secondary)]">Ngày kết quả</p>
+                    <p className="font-display font-bold text-[var(--accent-vermilion)]">
+                      {offsetResult.details.solar.weekday}, {offsetResult.details.solar.day}/
+                      {offsetResult.details.solar.month}/{offsetResult.details.solar.year}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      Âm: {offsetResult.details.lunar.day}/{offsetResult.details.lunar.month}/
+                      {offsetResult.details.lunar.year} ({offsetResult.details.canChi.day})
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onJumpToDate(offsetResult.target)}
+                    className="rounded-lg bg-[var(--accent-vermilion)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+                  >
+                    Xem lịch
+                  </button>
+                </div>
+              )}
+
+              {offsetBaseDate && (
+                <div className="rounded-xl bg-[var(--bg-paper)] p-3 text-xs">
+                  <p className="mb-2 font-semibold text-[var(--text-secondary)]">
+                    Các mốc từ ngày gốc:
+                  </p>
+                  <div className="space-y-1.5">
+                    {milestones.map((ms) => (
+                      <div key={ms.id} className="flex items-center justify-between gap-2">
+                        <span className="text-[var(--text-secondary)]">{ms.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => onJumpToDate(ms.solarDate)}
+                          className="tabular-nums font-semibold text-[var(--text-primary)] hover:text-[var(--accent-vermilion)] cursor-pointer"
+                        >
+                          {ms.solarDate.getDate()}/{ms.solarDate.getMonth() + 1}/
+                          {ms.solarDate.getFullYear()} ({ms.lunarLabel})
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

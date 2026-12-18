@@ -17,8 +17,7 @@ export function saveEvents(events: LunarEvent[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
 }
 
-export function parseImportedEventsJson(rawJson: string): LunarEvent[] {
-  const data = JSON.parse(rawJson);
+export function normalizeEventsArray(data: unknown): LunarEvent[] {
   if (!Array.isArray(data)) {
     throw new Error('Dữ liệu JSON không hợp lệ (cần mảng sự kiện).');
   }
@@ -32,4 +31,8 @@ export function parseImportedEventsJson(rawJson: string): LunarEvent[] {
       typeof item.month === 'number' &&
       (item.calendarType === 'lunar' || item.calendarType === 'solar')
   );
+}
+
+export function parseImportedEventsJson(rawJson: string): LunarEvent[] {
+  return normalizeEventsArray(JSON.parse(rawJson));
 }
