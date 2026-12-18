@@ -1,17 +1,23 @@
 import { convertSolar2Lunar, LunarDate } from './converter';
 import {
   CanChiInfo,
+  DayAdvice,
   DayQuality,
   getAuspiciousHours,
   getCanChiDay,
   getCanChiMonth,
   getCanChiYear,
   getConflictingAges,
+  getDayAdvice,
   getDayQuality,
+  getDayTruc,
   getSolarTerm,
   getTravelDirections,
+  getTwentyEightStar,
   HourInfo,
+  Star28Info,
   TravelDirections,
+  TrucInfo,
 } from './astrology';
 import { WEEKDAYS_VI } from './constants';
 import { getHolidays, HolidayItem } from './holidays';
@@ -32,6 +38,9 @@ export interface DayDetails {
   directions: TravelDirections;
   conflictingAges: string[];
   holidays: HolidayItem[];
+  truc: TrucInfo;
+  star28: Star28Info;
+  advice: DayAdvice;
 }
 
 export function toIsoDate(d: Date): string {
@@ -47,6 +56,10 @@ export function getDayDetails(date: Date): DayDetails {
   const year = date.getFullYear();
   const lunar = convertSolar2Lunar(day, month, year);
   const dayCanChi = getCanChiDay(lunar.jd);
+
+  const quality = getDayQuality(lunar.month, dayCanChi.chiIndex);
+  const truc = getDayTruc(lunar.month, dayCanChi.chiIndex);
+  const star28 = getTwentyEightStar(lunar.jd);
 
   return {
     solar: {
@@ -64,12 +77,15 @@ export function getDayDetails(date: Date): DayDetails {
       dayCanIndex: dayCanChi.canIndex,
       dayChiIndex: dayCanChi.chiIndex,
     },
-    quality: getDayQuality(lunar.month, dayCanChi.chiIndex),
+    quality,
     hours: getAuspiciousHours(dayCanChi.chiIndex),
     solarTerm: getSolarTerm(lunar.jd),
     directions: getTravelDirections(dayCanChi.canIndex),
     conflictingAges: getConflictingAges(dayCanChi.canIndex, dayCanChi.chiIndex),
     holidays: getHolidays(day, month, lunar.day, lunar.month, lunar.isLeap),
+    truc,
+    star28,
+    advice: getDayAdvice(truc, quality, star28),
   };
 }
 

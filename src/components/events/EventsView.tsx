@@ -1,18 +1,23 @@
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { CalendarPlus, Download, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Bell, BellOff, CalendarPlus, Download, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { generateICS } from '../../lib/events/ics';
-import { parseImportedEventsJson } from '../../lib/events/storage';
+import { createBackupPayload, parseBackupJson } from '../../lib/backup/backup';
 import { EventOccurrence, LunarEvent } from '../../lib/events/types';
+import { QuickNotesMap } from '../../lib/notes/types';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 interface EventsViewProps {
   events: LunarEvent[];
+  notesMap: QuickNotesMap;
   upcomingOccurrences: EventOccurrence[];
   onOpenNewModal: () => void;
   onEditEvent: (event: LunarEvent) => void;
   onDeleteEvent: (id: string) => void;
   onImportEvents: (events: LunarEvent[]) => void;
+  onImportNotes: (notes: QuickNotesMap) => void;
   onJumpToDate: (date: Date) => void;
+  notificationsEnabled: boolean;
+  onToggleNotifications: () => Promise<{ ok: boolean; message: string }>;
 }
 
 function downloadFile(content: string, filename: string, mimeType: string) {
@@ -27,12 +32,16 @@ function downloadFile(content: string, filename: string, mimeType: string) {
 
 export function EventsView({
   events,
+  notesMap,
   upcomingOccurrences,
   onOpenNewModal,
   onEditEvent,
   onDeleteEvent,
   onImportEvents,
+  onImportNotes,
   onJumpToDate,
+  notificationsEnabled,
+  onToggleNotifications,
 }: EventsViewProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -64,12 +73,13 @@ export function EventsView({
   };
 
   const handleExportJson = () => {
+    const payload = createBackupPayload(events, notesMap);
     downloadFile(
-      JSON.stringify(events, null, 2),
-      'lich-van-nien-backup.json',
+      JSON.stringify(payload, null, 2),
+      'lich-van-nien-backup-v2.json',
       'application/json'
     );
-    setStatusMsg('Đã sao lưu danh sách sự kiện ra file JSON.');
+    setStatusMsg('Đã sao lưu toàn bộ sự kiện và ghi chú ra file JSON.');
   };
 
   const handleImportJson = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -77,11 +87,19 @@ export function EventsView({
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = parseImportedEventsJson(text);
-      onImportEvents(parsed);
-      setStatusMsg(`Đã khôi phục ${parsed.length} sự kiện từ JSON.`);
-    } catch {
-      setStatusMsg('File JSON không hợp lệ.');
+      const parsed = parseBackupJson(text);
+      onImportEvents(parsed.events);
+      if (Object.keys(parsed.notes).length > 0) {
+        onImportNotes(parsed.notes);
+      }
+      const noteCount = Object.keys(parsed.notes).length;
+      setStatusMsg(
+        `Đã khôi phục ${parsed.events.length} sự kiện${
+          noteCount > 0 ? ` và ${noteCount} ghi chú` : ''
+        } từ JSON.`
+      );
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'File JSON không hợp lệ.');
     } finally {
       e.target.value = '';
     }
@@ -114,12 +132,26 @@ export function EventsView({
             Xuất .ICS (5 năm)
           </button>
           <button
+            onClick={async () => {
+              const res = await onToggleNotifications();
+              setStatusMsg(res.message);
+            }}
+            className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
+              notificationsEnabled
+                ? 'border-[var(--good-day)]/40 bg-[var(--good-day)]/10 text-[var(--good-day)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)]'
+            }`}
+          >
+            {notificationsEnabled ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+            {notificationsEnabled ? 'Đang bật nhắc' : 'Bật nhắc nhở'}
+          </button>
+          <button
             onClick={handleExportJson}
-            disabled={events.length === 0}
+            disabled={events.length === 0 && Object.keys(notesMap).length === 0}
             className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold transition-[border-color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:bg-[var(--bg-muted)] active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Download className="h-4 w-4" />
-            JSON
+            Sao lưu JSON
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
