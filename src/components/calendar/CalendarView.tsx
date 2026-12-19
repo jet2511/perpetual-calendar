@@ -76,68 +76,74 @@ export function CalendarView({
     }
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-end">
-        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1 text-xs font-semibold shadow-sm">
-          <button
-            type="button"
-            onClick={() => setViewMode('month')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
-              viewMode === 'month'
-                ? 'bg-[var(--accent-vermilion)] text-white'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <CalendarDays className="h-3.5 w-3.5" />
-            Theo Tháng
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('week')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
-              viewMode === 'week'
-                ? 'bg-[var(--accent-vermilion)] text-white'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <CalendarRange className="h-3.5 w-3.5" />
-            Theo Tuần
-          </button>
-        </div>
-      </div>
+  const viewToggle = (
+    <div
+      role="group"
+      aria-label="Chế độ xem lịch"
+      className="inline-flex shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] p-1 text-xs font-semibold"
+    >
+      <button
+        type="button"
+        aria-pressed={viewMode === 'month'}
+        onClick={() => setViewMode('month')}
+        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 transition-colors cursor-pointer ${
+          viewMode === 'month'
+            ? 'bg-[var(--accent-vermilion)] text-white shadow-sm'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        <CalendarDays className="h-3.5 w-3.5" />
+        Tháng
+      </button>
+      <button
+        type="button"
+        aria-pressed={viewMode === 'week'}
+        onClick={() => setViewMode('week')}
+        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 transition-colors cursor-pointer ${
+          viewMode === 'week'
+            ? 'bg-[var(--accent-vermilion)] text-white shadow-sm'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        <CalendarRange className="h-3.5 w-3.5" />
+        Tuần
+      </button>
+    </div>
+  );
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-7">
-          {viewMode === 'month' ? (
-            <MonthCalendar
-              viewYear={viewYear}
-              viewMonth={viewMonth}
-              selectedDate={selectedDate}
-              onSelectDate={onSelectDate}
-              onChangeMonth={onChangeMonth}
-              onGoToday={onGoToday}
-              eventsByIso={eventsByIso}
-            />
-          ) : (
-            <WeekCalendar
-              selectedDate={selectedDate}
-              onSelectDate={handleSelectWeekDate}
-              onGoToday={onGoToday}
-              eventsByIso={weekEventsByIso}
-              notesMap={notesMap}
-            />
-          )}
-        </div>
-        <div className="lg:col-span-5">
-          <DayDetailPanel
-            details={details}
-            events={selectedEvents}
-            onAddEventForDate={() => onAddEventForDate(selectedDate)}
-            note={selectedNote}
-            onSaveNote={(content) => onSaveNote(selectedIso, content)}
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="lg:col-span-7">
+        {viewMode === 'month' ? (
+          <MonthCalendar
+            viewYear={viewYear}
+            viewMonth={viewMonth}
+            selectedDate={selectedDate}
+            onSelectDate={onSelectDate}
+            onChangeMonth={onChangeMonth}
+            onGoToday={onGoToday}
+            eventsByIso={eventsByIso}
+            viewToggle={viewToggle}
           />
-        </div>
+        ) : (
+          <WeekCalendar
+            selectedDate={selectedDate}
+            onSelectDate={handleSelectWeekDate}
+            onGoToday={onGoToday}
+            eventsByIso={weekEventsByIso}
+            notesMap={notesMap}
+            viewToggle={viewToggle}
+          />
+        )}
+      </div>
+      <div className="lg:col-span-5">
+        <DayDetailPanel
+          details={details}
+          events={selectedEvents}
+          onAddEventForDate={() => onAddEventForDate(selectedDate)}
+          note={selectedNote}
+          onSaveNote={(content) => onSaveNote(selectedIso, content)}
+        />
       </div>
     </div>
   );

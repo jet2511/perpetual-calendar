@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getDayDetails, toIsoDate } from '../../lib/lunar';
 import { EventOccurrence } from '../../lib/events/types';
@@ -12,6 +12,7 @@ interface MonthCalendarProps {
   onChangeMonth: (year: number, month: number) => void;
   onGoToday: () => void;
   eventsByIso: Map<string, EventOccurrence[]>;
+  viewToggle?: ReactNode;
 }
 
 const WEEKDAY_HEADERS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -29,6 +30,7 @@ export function MonthCalendar({
   onChangeMonth,
   onGoToday,
   eventsByIso,
+  viewToggle,
 }: MonthCalendarProps) {
   const [yearInput, setYearInput] = useState(String(viewYear));
 
@@ -75,6 +77,14 @@ export function MonthCalendar({
 
   return (
     <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+      {viewToggle && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3.5">
+          <h2 className="font-display text-lg font-bold sm:text-xl">
+            Tháng {viewMonth}/{viewYear}
+          </h2>
+          {viewToggle}
+        </div>
+      )}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Select

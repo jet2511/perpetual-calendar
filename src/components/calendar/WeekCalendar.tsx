@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, StickyNote } from 'lucide-react';
 import { getDayDetails, toIsoDate } from '../../lib/lunar';
+import { getIsoWeekNumber } from '../../lib/lunar/dateMath';
 import { EventOccurrence } from '../../lib/events/types';
 import { QuickNotesMap } from '../../lib/notes/types';
 
@@ -10,6 +11,7 @@ interface WeekCalendarProps {
   onGoToday: () => void;
   eventsByIso: Map<string, EventOccurrence[]>;
   notesMap: QuickNotesMap;
+  viewToggle?: ReactNode;
 }
 
 export function WeekCalendar({
@@ -18,6 +20,7 @@ export function WeekCalendar({
   onGoToday,
   eventsByIso,
   notesMap,
+  viewToggle,
 }: WeekCalendarProps) {
   const todayIso = toIsoDate(new Date());
   const selectedIso = toIsoDate(selectedDate);
@@ -51,18 +54,21 @@ export function WeekCalendar({
 
   const firstDay = weekDays[0].details.solar;
   const lastDay = weekDays[6].details.solar;
+  const isoWeek = getIsoWeekNumber(weekDays[0].date);
 
   return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-5 dark:ring-1 dark:ring-white/5">
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3.5">
+        <h2 className="font-display text-lg font-bold sm:text-xl">
+          Tuần {isoWeek} · {firstDay.day}/{firstDay.month}/{firstDay.year} – {lastDay.day}/
+          {lastDay.month}/{lastDay.year}
+        </h2>
+        {viewToggle}
+      </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display text-lg font-bold sm:text-xl">
-            Tuần {firstDay.day}/{firstDay.month} – {lastDay.day}/{lastDay.month}/{lastDay.year}
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Xem nhanh Âm lịch, Hoàng Đạo &amp; ghi chú trong tuần
-          </p>
-        </div>
+        <p className="text-xs text-[var(--text-secondary)]">
+          Xem nhanh Âm lịch, Hoàng Đạo &amp; ghi chú trong tuần
+        </p>
 
         <div className="flex items-center gap-1.5">
           <button
