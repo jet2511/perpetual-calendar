@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { convertLunar2Solar, convertSolar2Lunar, getLunarMonthDays } from './converter';
-import { addDaysToDate, diffDaysBetween, getSpiritualMilestones } from './dateMath';
+import { addDaysToDate, diffDaysBetween, getIsoWeekNumber, getSpiritualMilestones } from './dateMath';
 
 describe('dateMath', () => {
   it('adds and subtracts days accurately across month and year boundaries', () => {
@@ -43,5 +43,13 @@ describe('dateMath', () => {
     expect(y1Lunar.day).toBe(29);
     expect(y1.lunarLabel).toContain('29/');
     expect(y1.lunarLabel).toContain('tháng thiếu');
+  });
+
+  it('computes ISO 8601 week numbers accurately across year boundaries', () => {
+    expect(getIsoWeekNumber(new Date(2026, 0, 1))).toBe(1); // Thu, 01/01/2026
+    expect(getIsoWeekNumber(new Date(2026, 11, 14))).toBe(51); // Mon, 14/12/2026
+    expect(getIsoWeekNumber(new Date(2026, 11, 20))).toBe(51); // Sun, 20/12/2026
+    expect(getIsoWeekNumber(new Date(2026, 11, 31))).toBe(53); // Thu, 31/12/2026 (53-week ISO year)
+    expect(getIsoWeekNumber(new Date(2027, 0, 1))).toBe(53); // Fri, 01/01/2027 belongs to ISO week 53 of 2026
   });
 });

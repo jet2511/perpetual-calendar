@@ -22,6 +22,18 @@ export function diffDaysBetween(from: Date, to: Date): number {
   return jdTo - jdFrom;
 }
 
+/**
+ * Returns the ISO 8601 week number (1-53).
+ * Weeks start on Monday; week 1 is the week containing the first Thursday of the year.
+ */
+export function getIsoWeekNumber(date: Date): number {
+  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  return Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+}
+
 function getLunarAnniversary(
   lunarDay: number,
   lunarMonth: number,
