@@ -78,7 +78,7 @@ export function MonthCalendar({
   return (
     <section className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm sm:p-6 dark:ring-1 dark:ring-white/5">
       {viewToggle && (
-        <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3.5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3.5">
           <h2 className="font-display text-lg font-bold sm:text-xl">
             Tháng {viewMonth}/{viewYear}
           </h2>
