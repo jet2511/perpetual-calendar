@@ -36,3 +36,38 @@ export function normalizeEventsArray(data: unknown): LunarEvent[] {
 export function parseImportedEventsJson(rawJson: string): LunarEvent[] {
   return normalizeEventsArray(JSON.parse(rawJson));
 }
+
+export function mergeImportedEvents(
+  prev: LunarEvent[],
+  incoming: LunarEvent[],
+  now = new Date().toISOString()
+): LunarEvent[] {
+  const indexById = new Map<string, number>();
+  const merged = [...prev];
+  for (let i = 0; i < merged.length; i++) {
+    indexById.set(merged[i].id, i);
+  }
+
+  for (const item of incoming) {
+    const existingIdx = indexById.get(item.id);
+    if (existingIdx === undefined) {
+      indexById.set(item.id, merged.length);
+      merged.push({
+        ...item,
+        updatedAt: item.updatedAt ?? now,
+      });
+      continue;
+    }
+
+    const existing = merged[existingIdx];
+    if (existing.deletedAt && !item.deletedAt) {
+      const { deletedAt: _dropped, ...rest } = item;
+      merged[existingIdx] = {
+        ...rest,
+        updatedAt: now,
+      };
+    }
+  }
+
+  return merged;
+}

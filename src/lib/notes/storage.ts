@@ -15,11 +15,17 @@ export function normalizeQuickNotesMap(parsed: unknown): QuickNotesMap {
       val !== null &&
       typeof (val as { content?: unknown }).content === 'string'
     ) {
-      const note = val as { isoDate?: string; content: string; updatedAt?: string };
+      const note = val as {
+        isoDate?: string;
+        content: string;
+        updatedAt?: string;
+        deletedAt?: string;
+      };
       result[key] = {
         isoDate: note.isoDate ?? key,
         content: note.content,
         updatedAt: note.updatedAt ?? new Date().toISOString(),
+        ...(note.deletedAt ? { deletedAt: note.deletedAt } : {}),
       };
     }
   }
@@ -57,15 +63,65 @@ export function upsertQuickNote(
   content: string
 ): QuickNotesMap {
   const trimmed = content.trim();
+  const now = new Date().toISOString();
   const next = { ...notes };
   if (!trimmed) {
-    delete next[isoDate];
+    if (!next[isoDate]) return next;
+    next[isoDate] = {
+      isoDate,
+      content: '',
+      updatedAt: now,
+      deletedAt: now,
+    };
     return next;
   }
   next[isoDate] = {
     isoDate,
     content: trimmed,
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
   };
+  return next;
+}
+
+export function mergeImportedNotes(
+  prev: QuickNotesMap,
+  incoming: QuickNotesMap,
+  now = new Date().toISOString()
+): QuickNotesMap {
+  const next: QuickNotesMap = { ...prev };
+
+  for (const [key, note] of Object.entries(incoming)) {
+    const existing = next[key];
+    const incomingIsActive = !note.deletedAt && note.content.trim().length > 0;
+
+    if (!existing) {
+      next[key] = {
+        ...note,
+        updatedAt: note.updatedAt ?? now,
+      };
+      continue;
+    }
+
+    if (existing.deletedAt && incomingIsActive) {
+      const { deletedAt: _dropped, ...rest } = note;
+      next[key] = {
+        ...rest,
+        updatedAt: now,
+      };
+      continue;
+    }
+
+    if (!existing.deletedAt && incomingIsActive) {
+      const existingTs = Date.parse(existing.updatedAt ?? '') || 0;
+      const incomingTs = Date.parse(note.updatedAt ?? now) || 0;
+      if (incomingTs >= existingTs) {
+        next[key] = {
+          ...note,
+          updatedAt: note.updatedAt ?? now,
+        };
+      }
+    }
+  }
+
   return next;
 }
