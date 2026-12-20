@@ -11,6 +11,8 @@ export interface LunarEvent {
   reminderDaysBefore: number;
   note?: string;
   createdAt: string;
+  updatedAt?: string;
+  deletedAt?: string;
 }
 
 export interface EventOccurrence {

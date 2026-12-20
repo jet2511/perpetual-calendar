@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { filterActiveNotes } from '../sync/merge';
 import { parseQuickNotesMap, upsertQuickNote } from './storage';
 
 describe('quick notes storage', () => {
@@ -11,7 +12,8 @@ describe('quick notes storage', () => {
     expect(reloaded['2026-12-18']?.content).toBe('Mua hoa quả thắp hương');
 
     const cleared = upsertQuickNote(reloaded, '2026-12-18', '   ');
-    expect(cleared['2026-12-18']).toBeUndefined();
+    expect(cleared['2026-12-18']?.deletedAt).toBeTruthy();
+    expect(filterActiveNotes(cleared)['2026-12-18']).toBeUndefined();
   });
 
   it('returns empty object on invalid JSON', () => {

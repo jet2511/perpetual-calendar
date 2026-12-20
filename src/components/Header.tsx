@@ -1,4 +1,7 @@
 import { Calendar, ArrowLeftRight, Bell, Moon, Sun, Compass, Sparkles } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import type { SyncStatus } from '../lib/sync/types';
+import { AuthButton } from './auth/AuthButton';
 
 export type AppTab = 'calendar' | 'auspicious' | 'converter' | 'events';
 
@@ -8,6 +11,9 @@ interface HeaderProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   eventCount: number;
+  user: User | null;
+  syncStatus: SyncStatus;
+  onOpenAuth: () => void;
 }
 
 const TABS: { id: AppTab; label: string; icon: typeof Calendar }[] = [
@@ -23,6 +29,9 @@ export function Header({
   theme,
   onToggleTheme,
   eventCount,
+  user,
+  syncStatus,
+  onOpenAuth,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/90 backdrop-blur-md">
@@ -68,13 +77,16 @@ export function Header({
           })}
         </nav>
 
-        <button
-          onClick={onToggleTheme}
-          aria-label="Đổi giao diện sáng/tối"
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-secondary)] transition-[border-color,color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:text-[var(--text-primary)] active:scale-95 cursor-pointer"
-        >
-          {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <AuthButton user={user} syncStatus={syncStatus} onClick={onOpenAuth} />
+          <button
+            onClick={onToggleTheme}
+            aria-label="Đổi giao diện sáng/tối"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] text-[var(--text-secondary)] transition-[border-color,color,background-color,transform] duration-150 hover:border-[var(--accent-bronze)] hover:text-[var(--text-primary)] active:scale-95 cursor-pointer"
+          >
+            {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
     </header>
   );

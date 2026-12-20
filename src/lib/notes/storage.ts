@@ -15,11 +15,17 @@ export function normalizeQuickNotesMap(parsed: unknown): QuickNotesMap {
       val !== null &&
       typeof (val as { content?: unknown }).content === 'string'
     ) {
-      const note = val as { isoDate?: string; content: string; updatedAt?: string };
+      const note = val as {
+        isoDate?: string;
+        content: string;
+        updatedAt?: string;
+        deletedAt?: string;
+      };
       result[key] = {
         isoDate: note.isoDate ?? key,
         content: note.content,
         updatedAt: note.updatedAt ?? new Date().toISOString(),
+        ...(note.deletedAt ? { deletedAt: note.deletedAt } : {}),
       };
     }
   }
@@ -57,15 +63,22 @@ export function upsertQuickNote(
   content: string
 ): QuickNotesMap {
   const trimmed = content.trim();
+  const now = new Date().toISOString();
   const next = { ...notes };
   if (!trimmed) {
-    delete next[isoDate];
+    if (!next[isoDate]) return next;
+    next[isoDate] = {
+      isoDate,
+      content: '',
+      updatedAt: now,
+      deletedAt: now,
+    };
     return next;
   }
   next[isoDate] = {
     isoDate,
     content: trimmed,
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
   };
   return next;
 }

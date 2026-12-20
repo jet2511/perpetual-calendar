@@ -7,25 +7,49 @@ import { AuspiciousFinderView } from './components/auspicious/AuspiciousFinderVi
 import { DateConverterView } from './components/converter/DateConverterView';
 import { EventsView } from './components/events/EventsView';
 import { EventFormModal } from './components/events/EventFormModal';
+import { AuthModal } from './components/auth/AuthModal';
 import { useTheme } from './hooks/useTheme';
 import { useEvents } from './hooks/useEvents';
 import { useQuickNotes } from './hooks/useQuickNotes';
 import { useReminders } from './hooks/useReminders';
+import { useAuth } from './hooks/useAuth';
+import { useCloudSync } from './hooks/useCloudSync';
 import { convertSolar2Lunar } from './lib/lunar';
 import { LunarEvent } from './lib/events/types';
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme, toggleTheme } = useTheme();
   const {
     events,
+    allEvents,
     upcomingOccurrences,
     addEvent,
     updateEvent,
     deleteEvent,
     importEvents,
+    replaceAllEvents,
     getOccurrencesBySolarMonth,
   } = useEvents();
-  const { notesMap, saveNote, importNotes } = useQuickNotes();
+  const { notesMap, rawNotesMap, saveNote, importNotes, replaceAllNotes } = useQuickNotes();
+  const {
+    user,
+    loading: authLoading,
+    error: authError,
+    configured: firebaseConfigured,
+    signInWithGoogle,
+    signOut,
+    clearError: clearAuthError,
+  } = useAuth();
+  const { syncStatus, lastSyncedAt, syncNow } = useCloudSync({
+    user,
+    allEvents,
+    rawNotesMap,
+    theme,
+    onApplyEvents: replaceAllEvents,
+    onApplyNotes: replaceAllNotes,
+    onApplyTheme: setTheme,
+  });
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const {
     dueReminders,
     notificationsEnabled,
@@ -83,6 +107,9 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         eventCount={events.length}
+        user={user}
+        syncStatus={syncStatus}
+        onOpenAuth={() => setAuthModalOpen(true)}
       />
 
       <main id="main-content" className="mx-auto max-w-6xl px-4 py-6">
@@ -185,6 +212,22 @@ export default function App() {
             }
             setModalInitial(null);
           }}
+        />
+      )}
+
+      {authModalOpen && (
+        <AuthModal
+          user={user}
+          configured={firebaseConfigured}
+          loading={authLoading}
+          error={authError}
+          syncStatus={syncStatus}
+          lastSyncedAt={lastSyncedAt}
+          onClose={() => setAuthModalOpen(false)}
+          onSignInGoogle={signInWithGoogle}
+          onSignOut={signOut}
+          onSyncNow={syncNow}
+          onClearError={clearAuthError}
         />
       )}
     </div>
