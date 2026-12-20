@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDaysUntilNextOccurrence, resolveEventOccurrences } from '../lib/events/resolver';
-import { loadEvents, saveEvents } from '../lib/events/storage';
+import { loadEvents, mergeImportedEvents, saveEvents } from '../lib/events/storage';
 import { EventOccurrence, LunarEvent } from '../lib/events/types';
 import { filterActiveEvents } from '../lib/sync/merge';
 
@@ -42,20 +42,7 @@ export function useEvents() {
   }, []);
 
   const importEvents = useCallback((incoming: LunarEvent[]) => {
-    const now = new Date().toISOString();
-    setAllEvents((prev) => {
-      const existingIds = new Set(prev.map((e) => e.id));
-      const merged = [...prev];
-      for (const item of incoming) {
-        if (!existingIds.has(item.id)) {
-          merged.push({
-            ...item,
-            updatedAt: item.updatedAt ?? now,
-          });
-        }
-      }
-      return merged;
-    });
+    setAllEvents((prev) => mergeImportedEvents(prev, incoming));
   }, []);
 
   const replaceAllEvents = useCallback((nextEvents: LunarEvent[]) => {

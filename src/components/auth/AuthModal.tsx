@@ -45,11 +45,30 @@ export function AuthModal({
   onClearError,
 }: AuthModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogPanelRef.current) {
+        const focusables = dialogPanelRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -77,7 +96,10 @@ export function AuthModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-xl">
+      <div
+        ref={dialogPanelRef}
+        className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-xl"
+      >
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 id="auth-modal-title" className="font-display text-lg font-bold">
             {user ? 'Tài khoản & Đồng bộ' : 'Đăng nhập đám mây'}
@@ -168,7 +190,7 @@ export function AuthModal({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center justify-between gap-2 text-xs" aria-live="polite">
               <span className="text-[var(--text-secondary)]">Trạng thái đồng bộ</span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${SYNC_BADGE_CLASS[syncStatus]}`}

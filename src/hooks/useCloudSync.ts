@@ -3,14 +3,10 @@ import type { User } from 'firebase/auth';
 import type { LunarEvent } from '../lib/events/types';
 import type { QuickNotesMap } from '../lib/notes/types';
 import {
-  buildEventsSignature,
-  buildNotesSignature,
   buildSyncSignature,
-  mergeEventsByUpdatedAt,
-  mergeNotesByUpdatedAt,
-  mergeThemeByUpdatedAt,
   pruneExpiredEventTombstones,
   pruneExpiredNoteTombstones,
+  reconcileRemoteSnapshot,
 } from '../lib/sync/merge';
 import { pushUserDataToCloud, subscribeUserData } from '../lib/sync/firestoreSync';
 import type { CloudUserDocument, SyncStatus } from '../lib/sync/types';
@@ -176,52 +172,35 @@ export function useCloudSync({
       if (activeUidRef.current !== targetUser.uid) return;
 
       const current = latestRef.current;
-      const preferLocal = hasPendingLocalRef.current;
-      const cloudEvents = Array.isArray(data.events) ? data.events : [];
-      const cloudNotes = data.notes && typeof data.notes === 'object' ? data.notes : {};
-      const cloudTheme =
-        data.preferences?.theme === 'light' || data.preferences?.theme === 'dark'
-          ? data.preferences.theme
-          : current.theme;
-
-      const mergedEvents = Array.isArray(data.events)
-        ? pruneExpiredEventTombstones(
-            mergeEventsByUpdatedAt(current.allEvents, cloudEvents, preferLocal)
-          )
-        : pruneExpiredEventTombstones(current.allEvents);
-      const mergedNotes =
-        data.notes && typeof data.notes === 'object'
-          ? pruneExpiredNoteTombstones(
-              mergeNotesByUpdatedAt(current.rawNotesMap, cloudNotes, preferLocal)
-            )
-          : pruneExpiredNoteTombstones(current.rawNotesMap);
-      const mergedPrefs = mergeThemeByUpdatedAt(
-        current.theme,
-        themeUpdatedAtRef.current,
-        data.preferences,
-        preferLocal
+      const reconciliation = reconcileRemoteSnapshot(
+        {
+          events: current.allEvents,
+          notes: current.rawNotesMap,
+          theme: current.theme,
+          themeUpdatedAt: themeUpdatedAtRef.current,
+        },
+        data,
+        hasPendingLocalRef.current
       );
 
       // Update cloud baseline signature before applying any state changes
-      const cloudSig = buildSyncSignature(cloudEvents, cloudNotes, cloudTheme);
-      const mergedSig = buildSyncSignature(mergedEvents, mergedNotes, mergedPrefs.theme);
-      lastSyncedSignatureRef.current = cloudSig;
-      themeUpdatedAtRef.current = mergedPrefs.updatedAt;
-      lastSeenThemeRef.current = mergedPrefs.theme;
+      lastSyncedSignatureRef.current = reconciliation.cloudSignature;
+      themeUpdatedAtRef.current = reconciliation.mergedPrefs.updatedAt;
+      lastSeenThemeRef.current = reconciliation.mergedPrefs.theme;
 
-      if (buildEventsSignature(mergedEvents) !== buildEventsSignature(current.allEvents)) {
-        callbacksRef.current.onApplyEvents(mergedEvents);
+      if (reconciliation.shouldApplyEvents) {
+        callbacksRef.current.onApplyEvents(reconciliation.mergedEvents);
       }
-      if (buildNotesSignature(mergedNotes) !== buildNotesSignature(current.rawNotesMap)) {
-        callbacksRef.current.onApplyNotes(mergedNotes);
+      if (reconciliation.shouldApplyNotes) {
+        callbacksRef.current.onApplyNotes(reconciliation.mergedNotes);
       }
-      if (mergedPrefs.theme !== current.theme) {
-        callbacksRef.current.onApplyTheme(mergedPrefs.theme);
+      if (reconciliation.shouldApplyTheme) {
+        callbacksRef.current.onApplyTheme(reconciliation.mergedPrefs.theme);
       }
 
       hasBootstrappedUserRef.current = targetUser.uid;
 
-      if (mergedSig !== cloudSig) {
+      if (reconciliation.shouldPush) {
         hasPendingLocalRef.current = true;
         schedulePush(targetUser);
       } else {
@@ -253,6 +232,7 @@ export function useCloudSync({
     }
 
     activeUidRef.current = user.uid;
+    setSyncStatus('syncing');
     let unsubscribe: (() => void) | null = null;
     let active = true;
 

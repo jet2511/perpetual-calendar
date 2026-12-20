@@ -82,3 +82,46 @@ export function upsertQuickNote(
   };
   return next;
 }
+
+export function mergeImportedNotes(
+  prev: QuickNotesMap,
+  incoming: QuickNotesMap,
+  now = new Date().toISOString()
+): QuickNotesMap {
+  const next: QuickNotesMap = { ...prev };
+
+  for (const [key, note] of Object.entries(incoming)) {
+    const existing = next[key];
+    const incomingIsActive = !note.deletedAt && note.content.trim().length > 0;
+
+    if (!existing) {
+      next[key] = {
+        ...note,
+        updatedAt: note.updatedAt ?? now,
+      };
+      continue;
+    }
+
+    if (existing.deletedAt && incomingIsActive) {
+      const { deletedAt: _dropped, ...rest } = note;
+      next[key] = {
+        ...rest,
+        updatedAt: now,
+      };
+      continue;
+    }
+
+    if (!existing.deletedAt && incomingIsActive) {
+      const existingTs = Date.parse(existing.updatedAt ?? '') || 0;
+      const incomingTs = Date.parse(note.updatedAt ?? now) || 0;
+      if (incomingTs >= existingTs) {
+        next[key] = {
+          ...note,
+          updatedAt: note.updatedAt ?? now,
+        };
+      }
+    }
+  }
+
+  return next;
+}

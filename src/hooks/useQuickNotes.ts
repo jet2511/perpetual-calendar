@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { loadQuickNotes, saveQuickNotes, upsertQuickNote } from '../lib/notes/storage';
+import { loadQuickNotes, mergeImportedNotes, saveQuickNotes, upsertQuickNote } from '../lib/notes/storage';
 import { QuickNotesMap } from '../lib/notes/types';
 import { filterActiveNotes } from '../lib/sync/merge';
 
@@ -17,17 +17,7 @@ export function useQuickNotes() {
   }, []);
 
   const importNotes = useCallback((incoming: QuickNotesMap) => {
-    const now = new Date().toISOString();
-    setRawNotesMap((prev) => {
-      const next: QuickNotesMap = { ...prev };
-      for (const [key, note] of Object.entries(incoming)) {
-        next[key] = {
-          ...note,
-          updatedAt: note.updatedAt ?? now,
-        };
-      }
-      return next;
-    });
+    setRawNotesMap((prev) => mergeImportedNotes(prev, incoming));
   }, []);
 
   const replaceAllNotes = useCallback((nextNotes: QuickNotesMap) => {

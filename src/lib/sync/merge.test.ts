@@ -8,6 +8,7 @@ import {
   mergeThemeByUpdatedAt,
   pruneExpiredEventTombstones,
   pruneExpiredNoteTombstones,
+  reconcileRemoteSnapshot,
 } from './merge';
 import type { LunarEvent } from '../events/types';
 import type { QuickNotesMap } from '../notes/types';
@@ -247,5 +248,100 @@ describe('sync merge helpers', () => {
       theme: 'light',
       updatedAt: '2026-12-20T09:00:00.000Z',
     });
+  });
+});
+
+describe('reconcileRemoteSnapshot', () => {
+  it('merges local and cloud events and requests push when merged differs from cloud', () => {
+    const localEvent = makeEvent({ id: 'local-1', title: 'Local only' });
+    const cloudEvent = makeEvent({ id: 'cloud-1', title: 'Cloud only' });
+
+    const result = reconcileRemoteSnapshot(
+      {
+        events: [localEvent],
+        notes: {},
+        theme: 'light',
+        themeUpdatedAt: '1970-01-01T00:00:00.000Z',
+      },
+      {
+        events: [cloudEvent],
+        notes: {},
+        preferences: { theme: 'light', updatedAt: '2026-12-20T00:00:00.000Z' },
+      },
+      false
+    );
+
+    expect(result.mergedEvents.map((e) => e.id).sort()).toEqual(['cloud-1', 'local-1']);
+    expect(result.shouldApplyEvents).toBe(true);
+    expect(result.shouldPush).toBe(true);
+  });
+
+  it('skips push and apply when local and cloud are already in sync', () => {
+    const ev = makeEvent({ id: '1', title: 'Same' });
+    const result = reconcileRemoteSnapshot(
+      {
+        events: [ev],
+        notes: {},
+        theme: 'dark',
+        themeUpdatedAt: '2026-12-20T00:00:00.000Z',
+      },
+      {
+        events: [ev],
+        notes: {},
+        preferences: { theme: 'dark', updatedAt: '2026-12-20T00:00:00.000Z' },
+      },
+      false
+    );
+
+    expect(result.shouldApplyEvents).toBe(false);
+    expect(result.shouldApplyNotes).toBe(false);
+    expect(result.shouldApplyTheme).toBe(false);
+    expect(result.shouldPush).toBe(false);
+  });
+
+  it('schedules push to clean up expired tombstones on cloud', () => {
+    const nowMs = Date.parse('2026-12-20T00:00:00.000Z');
+    const expired = makeEvent({
+      id: 'old',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      deletedAt: '2026-01-01T00:00:00.000Z',
+    });
+
+    const result = reconcileRemoteSnapshot(
+      {
+        events: [],
+        notes: {},
+        theme: 'light',
+        themeUpdatedAt: '1970-01-01T00:00:00.000Z',
+      },
+      {
+        events: [expired],
+        notes: {},
+        preferences: { theme: 'light', updatedAt: '2026-12-20T00:00:00.000Z' },
+      },
+      false,
+      nowMs
+    );
+
+    expect(result.mergedEvents).toHaveLength(0);
+    expect(result.shouldPush).toBe(true);
+  });
+
+  it('preserves local items when cloud document omits events or notes', () => {
+    const localEvent = makeEvent({ id: '1', title: 'Keep local' });
+    const result = reconcileRemoteSnapshot(
+      {
+        events: [localEvent],
+        notes: {},
+        theme: 'light',
+        themeUpdatedAt: '1970-01-01T00:00:00.000Z',
+      },
+      {},
+      false
+    );
+
+    expect(result.mergedEvents).toEqual([localEvent]);
+    expect(result.shouldApplyEvents).toBe(false);
+    expect(result.shouldPush).toBe(true);
   });
 });
